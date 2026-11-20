@@ -92,6 +92,11 @@ tr.subtot td{background:#0c2033;font-weight:700}
 .vbtn .bic{font-size:16px;line-height:1}
 .vbtn:disabled{opacity:.4;cursor:not-allowed;filter:grayscale(.5)}
 .rtebar{display:flex;gap:3px;margin-bottom:3px}
+input[type=date]{color-scheme:dark}
+input[type=date]::-webkit-calendar-picker-indicator{filter:brightness(1.8);opacity:.95;cursor:pointer}
+input[type=date]::-webkit-calendar-picker-indicator:hover{opacity:1}
+.rte blockquote,#quoteDoc td .rich blockquote,#pdfHolder .rich blockquote{margin:0 0 0 22px;padding:0;border:none}
+.rte ul ul,.rich ul ul{list-style-type:circle}.rte ul ul ul,.rich ul ul ul{list-style-type:square}
 .rtebar button{width:24px;height:22px;border:1px solid var(--line);background:var(--chip);color:#cfd8e6;border-radius:5px;cursor:pointer;font-size:12px;padding:0;line-height:1}
 .rtebar button:hover{background:#22314f}
 .rte{min-height:34px;max-height:220px;width:100%;box-sizing:border-box;overflow-x:auto;overflow-y:auto;overflow-wrap:normal;word-break:normal;white-space:normal;border:1px solid var(--line);border-radius:6px;padding:5px 7px;background:#0c1730;color:#e8eefc;font-size:12px;line-height:1.35}
@@ -861,7 +866,7 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'
    Elimina script/style/img/a/iframe/etc. y cualquier atributo (on*, style, href, src), neutralizando XSS almacenado
    (p. ej. al abrir una cotización .json manipulada o datos del repositorio con <img onerror=...>). */
 function sanitizeHtml(html){
-  const ALLOW={B:1,STRONG:1,I:1,EM:1,U:1,UL:1,OL:1,LI:1,BR:1,P:1,SPAN:1,DIV:1};
+  const ALLOW={B:1,STRONG:1,I:1,EM:1,U:1,UL:1,OL:1,LI:1,BR:1,P:1,SPAN:1,DIV:1,BLOCKQUOTE:1};
   const DROP={SCRIPT:1,STYLE:1,IFRAME:1,OBJECT:1,EMBED:1,LINK:1,META:1,SVG:1,MATH:1,IMG:1,VIDEO:1,AUDIO:1,SOURCE:1,FORM:1,INPUT:1,BUTTON:1,A:1,BASE:1,TEMPLATE:1};
   const tpl=document.createElement('template');
   tpl.innerHTML=String(html==null?'':html);
@@ -886,28 +891,39 @@ function sanitizeHtml(html){
 function conceptoToHtml(v){v=String(v==null?'':v);if(/<[a-z!/][\s\S]*>/i.test(v))return sanitizeHtml(v);return esc(v).replace(/\n/g,'<br>');}
 /* Convierte la descripción (HTML del editor) en párrafos {b:viñeta|null,t:texto} para dibujarla en el PDF
    con viñetas reales y sangría colgante, igual que en la plataforma. */
+/* Convierte la descripción (HTML del editor) en párrafos {b:viñeta|null,t:texto,lvl:nivel} para dibujarla en el PDF
+   con viñetas reales, niveles anidados y sangría colgante, igual que en la plataforma. */
+const RICH_BUL=['•','◦','▪'];
 function htmlToRich(html){const out=[];let s=String(html==null?'':html);
-  if(!/[<]/.test(s)){s.split('\n').forEach(t=>out.push({b:null,t:t.replace(/\s+$/,'')}));}
-  else{const tpl=document.createElement('template');tpl.innerHTML=sanitizeHtml(s);let cur=null;
-    const flush=()=>{if(cur!==null){out.push({b:null,t:cur.replace(/\s+/g,' ').trim()});cur=null;}};
-    const walk=node=>{node.childNodes.forEach(n=>{
-      if(n.nodeType===3){cur=(cur||'')+n.nodeValue;return;}
+  if(!/[<]/.test(s)){s.split('\n').forEach(t=>{const m=/^(\t+)/.exec(t);out.push({b:null,t:t.replace(/^\t+/,'').replace(/\s+$/,''),lvl:m?m[1].length:0});});}
+  else{const tpl=document.createElement('template');tpl.innerHTML=sanitizeHtml(s);let cur=null,curL=0;
+    const flush=()=>{if(cur!==null){out.push({b:null,t:cur.replace(/\s+/g,' ').trim(),lvl:curL});cur=null;}};
+    const liText=li=>{const c=li.cloneNode(true);c.querySelectorAll('ul,ol').forEach(x=>x.remove());return c.textContent.replace(/\s+/g,' ').trim();};
+    const walkList=(el,lvl)=>{let k=0;const ord=el.tagName==='OL';el.childNodes.forEach(n=>{if(n.nodeType!==1)return;
+        if(n.tagName==='LI'){k++;out.push({b:ord?(k+'.'):RICH_BUL[lvl%3],t:liText(n),lvl});n.childNodes.forEach(x=>{if(x.nodeType===1&&(x.tagName==='UL'||x.tagName==='OL'))walkList(x,lvl+1);});}
+        else if(n.tagName==='UL'||n.tagName==='OL')walkList(n,lvl+1);});};
+    const walk=(node,lvl)=>{node.childNodes.forEach(n=>{
+      if(n.nodeType===3){if(cur===null)curL=lvl;cur=(cur||'')+n.nodeValue;return;}
       if(n.nodeType!==1)return;const tag=n.tagName;
-      if(tag==='BR'){if(cur===null)cur='';flush();return;}
-      if(tag==='UL'||tag==='OL'){flush();let k=0;n.childNodes.forEach(li=>{if(li.nodeType===1&&li.tagName==='LI'){k++;out.push({b:tag==='OL'?(k+'.'):'•',t:li.textContent.replace(/\s+/g,' ').trim()});}});return;}
-      if(tag==='DIV'||tag==='P'||tag==='LI'){flush();walk(n);flush();return;}
-      walk(n);});};
-    walk(tpl.content);flush();}
+      if(tag==='BR'){if(cur===null){cur='';curL=lvl;}flush();return;}
+      if(tag==='UL'||tag==='OL'){flush();walkList(n,lvl);return;}
+      if(tag==='BLOCKQUOTE'){flush();walk(n,lvl+1);flush();return;}
+      if(tag==='DIV'||tag==='P'||tag==='LI'){flush();walk(n,lvl);flush();return;}
+      walk(n,lvl);});};
+    walk(tpl.content,0);flush();}
   while(out.length&&!out[0].b&&!out[0].t)out.shift();while(out.length&&!out[out.length-1].b&&!out[out.length-1].t)out.pop();
   return out;}
-function htmlToText(html){let s=String(html==null?'':html);if(!/[<]/.test(s))return s;s=s.replace(/<\s*br\s*\/?>/gi,'\n').replace(/<\s*li[^>]*>/gi,'- ').replace(/<\/\s*(li|p|div|tr|h[1-6])\s*>/gi,'\n').replace(/<[^>]+>/g,'');const d=document.createElement('textarea');d.innerHTML=s;s=d.value;return s.replace(/\n{3,}/g,'\n\n').replace(/[ \t]+\n/g,'\n').trim();}
+/* Texto plano (Excel): conserva viñetas y niveles con sangría de espacios */
+function htmlToText(html){let s=String(html==null?'':html);if(!/[<]/.test(s))return s;
+  return htmlToRich(s).map(p=>'    '.repeat(p.lvl||0)+(p.b?p.b+' ':'')+(p.t||'')).join('\n').replace(/\n{3,}/g,'\n\n').trim();}
 /* Editor de texto enriquecido reutilizable (barra + contenteditable) */
 const RTE_TARGETS={prop:{arr:()=>(S.ing.prop&&S.ing.prop.rows),field:'concepto'},sacot:{arr:()=>(S.sa.cotiz&&S.sa.cotiz.rows),field:'desc'}};
-function rteBar(g,i){return `<div class="rtebar"><button type="button" data-rtecmd="bold" title="Negrita"><b>B</b></button><button type="button" data-rtecmd="italic" title="Cursiva"><i>I</i></button><button type="button" data-rtecmd="underline" title="Subrayado"><u>U</u></button><button type="button" data-rtecmd="insertUnorderedList" title="Viñetas">•</button></div><div class="rte" contenteditable="true" data-rteg="${g}" data-rtei="${i}"></div>`;}
+function rteBar(g,i){return `<div class="rtebar"><button type="button" data-rtecmd="bold" title="Negrita"><b>B</b></button><button type="button" data-rtecmd="italic" title="Cursiva"><i>I</i></button><button type="button" data-rtecmd="underline" title="Subrayado"><u>U</u></button><button type="button" data-rtecmd="insertUnorderedList" title="Viñetas">•</button><button type="button" data-rtecmd="insertOrderedList" title="Lista numerada">1.</button><button type="button" data-rtecmd="outdent" title="Reducir sangría / subir nivel de viñeta (Shift+Tab)">⇤</button><button type="button" data-rtecmd="indent" title="Aumentar sangría / bajar nivel de viñeta (Tab)">⇥</button></div><div class="rte" contenteditable="true" data-rteg="${g}" data-rtei="${i}"></div>`;}
 function rteStore(g,i,html){const t=RTE_TARGETS[g];if(!t)return;const a=t.arr();if(a&&a[i])a[i][t.field]=sanitizeHtml(html);}
 function rteFill(){document.querySelectorAll('.rte[data-rteg]').forEach(ed=>{const t=RTE_TARGETS[ed.dataset.rteg];if(!t)return;const a=t.arr();const i=+ed.dataset.rtei;ed.innerHTML=conceptoToHtml(a&&a[i]?a[i][t.field]:'');});}
 function bindRTE(){
   document.querySelectorAll('.rte[data-rteg]').forEach(ed=>{ed.oninput=()=>{rteStore(ed.dataset.rteg,+ed.dataset.rtei,ed.innerHTML);renderQuote();};
+    ed.onkeydown=e=>{if(e.key!=='Tab')return;e.preventDefault();document.execCommand(e.shiftKey?'outdent':'indent',false,null);rteStore(ed.dataset.rteg,+ed.dataset.rtei,ed.innerHTML);renderQuote();};
     ed.onpaste=e=>{e.preventDefault();const t=((e.clipboardData||window.clipboardData).getData('text/plain'))||'';document.execCommand('insertText',false,t);rteStore(ed.dataset.rteg,+ed.dataset.rtei,ed.innerHTML);renderQuote();};});
   document.querySelectorAll('.rtebar button[data-rtecmd]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{const ed=b.closest('td').querySelector('.rte');if(!ed)return;ed.focus();document.execCommand(b.dataset.rtecmd,false,null);rteStore(ed.dataset.rteg,+ed.dataset.rtei,ed.innerHTML);renderQuote();};});
 }
@@ -1821,13 +1837,13 @@ async function buildQuotePDF(){
       didDrawCell:d=>{const raw=d.cell.raw;if(d.section!=='body'||!raw||!raw._rich||!d.cell._ri)return;
         const fs=d.cell.styles.fontSize;doc.setFontSize(fs);doc.setFont(undefined,'normal');doc.setTextColor(34);doc.setFillColor(34,34,34);
         const lh=fs*doc.getLineHeightFactor()/doc.internal.scaleFactor,x0=d.cell.x+d.cell.padding('left');let y=d.cell.y+d.cell.padding('top');
-        d.cell._ri.forEach(i=>{const L=raw._rich[i];if(L){if(L.b==='•')doc.circle(x0+RICH_BX,y+lh*0.5,0.42,'F');else if(L.b)doc.text(L.b,x0,y,{baseline:'top'});if(L.t)doc.text(L.t,x0+L.ind,y,{baseline:'top'});}y+=lh;});}});
+        d.cell._ri.forEach(i=>{const L=raw._rich[i];if(L){const bxx=x0+(L.bx||0);if(L.b==='•')doc.circle(bxx+RICH_BX,y+lh*0.5,0.42,'F');else if(L.b==='◦'){doc.setDrawColor(34,34,34);doc.setLineWidth(0.18);doc.circle(bxx+RICH_BX,y+lh*0.5,0.42,'S');}else if(L.b==='▪')doc.rect(bxx+RICH_BX-0.4,y+lh*0.5-0.4,0.8,0.8,'F');else if(L.b)doc.text(L.b,bxx,y,{baseline:'top'});if(L.t)doc.text(L.t,x0+L.ind,y,{baseline:'top'});}y+=lh;});}});
     yy=doc.lastAutoTable.finalY+4;
   };
   const DW=cw-87, RPAD=1.8, RICH_BX=1.3, RICH_IND=3.6;   // ancho col. Descripción (serv/mesa), padding y sangrías (mm)
   const richCell=html=>{doc.setFontSize(7.5);doc.setFont(undefined,'normal');const inner=DW-2*RPAD-0.6,lines=[];
-    htmlToRich(html).forEach(p=>{const ind=p.b?(p.b==='•'?RICH_IND:RICH_IND+1.2):0;const parts=p.t?doc.splitTextToSize(p.t,inner-ind):[''];
-      parts.forEach((t,k)=>lines.push({b:k===0?p.b:null,t,ind}));});
+    htmlToRich(html).forEach(p=>{const bx=(p.lvl||0)*RICH_IND;const ind=bx+(p.b?(RICH_BUL.includes(p.b)?RICH_IND:RICH_IND+1.2):0);const parts=p.t?doc.splitTextToSize(p.t,inner-ind):[''];
+      parts.forEach((t,k)=>lines.push({b:k===0?p.b:null,t,ind,bx}));});
     if(!lines.length)lines.push({b:null,t:'',ind:0});
     return {content:lines.map((_,i)=>String(i)).join('\n'),_rich:lines,styles:{cellPadding:RPAD}};};
   const mxS=qMixed(R.prop.byCur),mxM=qMixed(R.sacot.byCur),mxMat=qMixed(R.mat.byCur),mxCon=qMixed(R.con.byCur);
@@ -2435,15 +2451,17 @@ async function importBulk(tag,ev){
 }
 
 /* ============================ CLIENTES: dropdowns + modales ============================ */
+/* Orden alfabético (español, sin distinguir mayúsculas/acentos) para las listas desplegables */
+const byAlpha=k=>(a,b)=>String((typeof k==='function'?k(a):a[k])||'').localeCompare(String((typeof k==='function'?k(b):b[k])||''),'es',{sensitivity:'base',numeric:true});
 function refreshClienteSelect(){
   const sel=$('p_empresa');
-  sel.innerHTML=`<option value="">— Selecciona cliente —</option>`+DB_CLIENTS.map(c=>`<option ${c.empresa===S.proyecto.empresa?'selected':''}>${esc(c.empresa)}</option>`).join('')+`<option value="__new__">➕ Agregar nuevo cliente…</option>`;
+  sel.innerHTML=`<option value="">— Selecciona cliente —</option>`+DB_CLIENTS.slice().sort(byAlpha('empresa')).map(c=>`<option ${c.empresa===S.proyecto.empresa?'selected':''}>${esc(c.empresa)}</option>`).join('')+`<option value="__new__">➕ Agregar nuevo cliente…</option>`;
   saveCatalog();
 }
 function refreshContactoSelect(){
   const sel=$('p_contacto'); const cli=findClient(S.proyecto.empresa);
   const conts=cli?cli.contactos:[];
-  sel.innerHTML=`<option value="">— Selecciona contacto —</option>`+conts.map(c=>`<option ${c.nombre===S.proyecto.contacto?'selected':''}>${esc(c.nombre)}</option>`).join('')+`<option value="__newc__">➕ Agregar contacto…</option>`;
+  sel.innerHTML=`<option value="">— Selecciona contacto —</option>`+conts.slice().sort(byAlpha('nombre')).map(c=>`<option ${c.nombre===S.proyecto.contacto?'selected':''}>${esc(c.nombre)}</option>`).join('')+`<option value="__newc__">➕ Agregar contacto…</option>`;
   updateClientInfo();saveCatalog();
 }
 function dataBox(title, fields, editCall){
@@ -2469,11 +2487,11 @@ function updateEjecutivoInfo(){
   box.innerHTML=p?dataBox('EJECUTIVO DE CUENTA',[['Nombre',p.nombre],['E-mail',p.email],['Teléfono',p.telefono]],"openPersonModal('am','edit')"):'';
 }
 function refreshPreventaSelect(){
-  $('p_preventa').innerHTML=`<option value="" ${!S.proyecto.preventa?'selected':''}>— Selecciona Ingeniero de Preventa —</option>`+DIR.preventa.map(x=>`<option ${x.nombre===S.proyecto.preventa?'selected':''}>${esc(x.nombre)}</option>`).join('')+`<option value="__newpv__">➕ Agregar preventa…</option>`;
+  $('p_preventa').innerHTML=`<option value="" ${!S.proyecto.preventa?'selected':''}>— Selecciona Ingeniero de Preventa —</option>`+DIR.preventa.slice().sort(byAlpha('nombre')).map(x=>`<option ${x.nombre===S.proyecto.preventa?'selected':''}>${esc(x.nombre)}</option>`).join('')+`<option value="__newpv__">➕ Agregar preventa…</option>`;
   updatePreventaInfo();saveCatalog();
 }
 function refreshEjecutivoSelect(){
-  $('p_ejecutivo').innerHTML=`<option value="" ${!S.proyecto.ejecutivo?'selected':''}>— Selecciona Ejecutivo de Cuenta —</option>`+DIR.ejecutivos.map(x=>`<option ${x.nombre===S.proyecto.ejecutivo?'selected':''}>${esc(x.nombre)}</option>`).join('')+`<option value="__newam__">➕ Agregar ejecutivo…</option>`;
+  $('p_ejecutivo').innerHTML=`<option value="" ${!S.proyecto.ejecutivo?'selected':''}>— Selecciona Ejecutivo de Cuenta —</option>`+DIR.ejecutivos.slice().sort(byAlpha('nombre')).map(x=>`<option ${x.nombre===S.proyecto.ejecutivo?'selected':''}>${esc(x.nombre)}</option>`).join('')+`<option value="__newam__">➕ Agregar ejecutivo…</option>`;
   updateEjecutivoInfo();saveCatalog();
 }
 /* ===== Catálogo persistente (localStorage): Oficinas, Clientes, Preventa, Ejecutivos =====
@@ -2595,7 +2613,7 @@ async function syncCatalogQuiet(){
   }catch(e){return '— Catálogo: '+e.message;}
 }
 function refreshOficinaSelect(){
-  $('p_oficina').innerHTML=`<option value="" ${!S.proyecto.oficina?'selected':''}>— Selecciona Oficina —</option>`+DIR.oficinas.map(o=>`<option ${o.name===S.proyecto.oficina?'selected':''}>${esc(o.name)}</option>`).join('')+`<option value="__newof__">➕ Agregar oficina…</option>`;
+  $('p_oficina').innerHTML=`<option value="" ${!S.proyecto.oficina?'selected':''}>— Selecciona Oficina —</option>`+DIR.oficinas.slice().sort(byAlpha('name')).map(o=>`<option ${o.name===S.proyecto.oficina?'selected':''}>${esc(o.name)}</option>`).join('')+`<option value="__newof__">➕ Agregar oficina…</option>`;
   saveCatalog();
 }
 function onOficinaChange(){
