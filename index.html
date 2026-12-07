@@ -2,7 +2,8 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script>try{if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){document.querySelector('meta[name=viewport]').setAttribute('content','width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover');}}catch(e){}</script>
 <title>Cotizador · Sipnology</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js" integrity="sha512-dlPw+ytv/6JyepmelABrgeYgHI0O+frEwgfnPdXDTOIZz+eDgfW07QXG02/O8COfivBdGNINy+Vex+lYmJ5rxw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha512-qZvrmS2ekKPF2mSznTQsxqPgnpkI4DNTlrdUmTzrDgektczlKNRRhy5X5AAOnx5S09ydFYWWNSfcEqDTTHgtNA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
@@ -154,6 +155,60 @@ select.cursel{width:auto;min-width:62px;padding:3px 4px;font-size:12px;font-weig
 #quoteDoc .cond{font-size:10.5px;color:#333;white-space:pre-wrap;line-height:1.5;margin-top:4px}
 #quoteDoc .sign td{border:none;text-align:center;padding-top:30px;color:#444;font-size:11px}
 #quoteDoc .infobox td{border-color:#e8d6ca;background:#fdf3ec;line-height:1.95;padding:10px 12px;vertical-align:top}
+/* ============================ VERSIÓN MÓVIL (≤ 760 px) ============================ */
+@media (max-width:760px){
+  body{font-size:14px}
+  header{padding:8px 10px 0;gap:6px}
+  header>div:first-child{flex-wrap:wrap;gap:6px 8px;min-width:0;max-width:100%}
+  header>div:first-child>span:nth-child(2){font-size:16px!important}
+  header>div:first-child>span:nth-child(4){font-size:14px!important}
+  #hlogo img{height:24px}
+  #hquote_sep{display:none!important}
+  #hquote{flex-basis:100%;white-space:normal!important;font-size:12px!important;line-height:1.3}
+  .userbox{margin-left:0;width:100%;justify-content:space-between;font-size:12px}
+  /* pestañas: una sola fila deslizable */
+  .tabs{flex-wrap:nowrap;justify-content:flex-start;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-top:4px;margin:0 -10px;padding-left:6px;padding-right:6px}
+  .tabs::-webkit-scrollbar{display:none}
+  .tab{flex:0 0 auto;padding:9px 12px 10px;font-size:13px}
+  .wrap{padding:10px}
+  .fxbar{font-size:11px;padding:7px 10px;gap:6px}
+  /* barra de acciones: deslizable, alineada a la izquierda */
+  .wrap>.row[style*="overflow-x:auto"]{justify-content:flex-start!important;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+  .vbtn{width:82px;min-width:82px;padding:8px 6px;white-space:normal;font-size:10.5px;flex:0 0 auto}
+  .view table td.l,.view table th.l{min-width:170px}
+  .view table td.l input,.view table td.l textarea{min-width:150px}
+  #r_body td,#r_foot td,#r_head th{white-space:nowrap}
+  .card{padding:12px 10px;border-radius:10px}
+  .card.wide{width:auto;max-width:none;left:auto;transform:none}
+  /* formularios en una columna */
+  .grid.g2,.grid.g3,.grid.g4,.g2,.g3,.g4{grid-template-columns:1fr!important}
+  .card .row>div:has(>label.f){flex:1 1 140px;width:auto!important;min-width:0}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px}
+  .kpi{padding:9px 10px}
+  .kpi .val{font-size:14px}
+  /* tablas anchas: desplazamiento horizontal dentro de su tarjeta */
+  .view table{display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  td.rtecell{width:auto;max-width:none;min-width:260px}
+  td textarea.ta{min-width:130px}
+  th,td{padding:5px 6px}
+  /* controles con área táctil suficiente */
+  .mini{padding:5px 9px;font-size:12px}
+  .rtebar button{width:30px;height:28px;font-size:13px}
+  select.cursel{min-width:68px;padding:5px}
+  /* ventanas emergentes a pantalla casi completa */
+  .overlay{align-items:flex-start;padding:10px 0;overflow:auto}
+  .modal{width:96vw!important;max-width:96vw;max-height:none;padding:14px 12px}
+  .modal .row .btn{flex:1 1 auto}
+  /* cotización (vista previa) */
+  #quoteDoc{padding:14px 12px;font-size:11.5px;border-radius:6px}
+  #quoteDoc .qhead{flex-direction:column;align-items:flex-start;gap:8px}
+  #quoteDoc table[style*="width:46%"]{width:100%!important}
+  #floatCalc{max-width:calc(100vw - 16px)}
+}
+@media (max-width:420px){
+  .kpis{grid-template-columns:1fr!important}
+  .kpi .val{font-size:15px}
+}
 </style>
 </head>
 <body>
@@ -1883,11 +1938,11 @@ async function exportPDFnative(){const doc=await buildQuotePDF();if(doc)doc.save
 async function graphTokenScopes(scopeArr){
   const cfg=getGraphCfg();
   if(typeof msal==='undefined')throw new Error('No se pudo cargar MSAL (requiere internet).');
-  if(!_msalApp){_msalApp=new msal.PublicClientApplication({auth:{clientId:cfg.clientId,authority:'https://login.microsoftonline.com/'+cfg.tenantId,redirectUri:location.origin+location.pathname},cache:{cacheLocation:'localStorage'}});await _msalApp.initialize();}
-  let acc=_msalApp.getAllAccounts()[0];
-  if(!acc){const r=await _msalApp.loginPopup({scopes:scopeArr});acc=r.account;}
+  await ensureMsal(cfg);
+  let acc=msalAccount();
+  if(!acc){const r=await msalInteract('login',{scopes:scopeArr});acc=r.account;_msalApp.setActiveAccount(acc);}
   try{return (await _msalApp.acquireTokenSilent({scopes:scopeArr,account:acc})).accessToken;}
-  catch(e){return (await _msalApp.acquireTokenPopup({scopes:scopeArr})).accessToken;}
+  catch(e){return (await msalInteract('token',{scopes:scopeArr,account:acc})).accessToken;}
 }
 async function autoOpenFromLink(){
   try{
@@ -2512,8 +2567,8 @@ const LOG_FILE='_bitacora_sipnology.json';   // bitácora central (histórico in
 let _catReady=false, _catPushT=null;
 async function graphTokenSilent(){
   try{const cfg=getGraphCfg();if(!cfg||!cfg.clientId||typeof msal==='undefined')return null;
-    if(!_msalApp){_msalApp=new msal.PublicClientApplication({auth:{clientId:cfg.clientId,authority:'https://login.microsoftonline.com/'+cfg.tenantId,redirectUri:location.origin+location.pathname},cache:{cacheLocation:'localStorage'}});await _msalApp.initialize();}
-    const acc=_msalApp.getAllAccounts()[0];if(!acc)return null;
+    await ensureMsal(cfg);
+    const acc=msalAccount();if(!acc)return null;
     return (await _msalApp.acquireTokenSilent({scopes:['Sites.ReadWrite.All'],account:acc})).accessToken;
   }catch(e){return null;}
 }
@@ -3007,7 +3062,29 @@ function bitSetSize(v){_bitSize=Math.max(1,parseInt(v,10)||10);_bitPage=1;render
 const GRAPH_KEY='sip_graph_cfg';
 const APP_PUBLIC_URL='https://sipnology.github.io/cotizador/';  // usado en el enlace "Abrir Configuración" del correo
 const DEFAULT_GRAPH_CFG={clientId:'301142e3-19ee-4d69-9dd9-8e15e564d922',tenantId:'7e4245e5-225d-4ad0-9cf3-276fcc694c15',host:'sipnologysacv.sharepoint.com',sitePath:'/sites/Cotizador',library:'Cotizaciones'};
-let _msalApp=null;
+let _msalApp=null,_msalInitP=null,_msalRedirectResult=null,_msalRedirectErr=null;
+/* Celulares/tabletas: el inicio de sesión por ventana emergente no es confiable (iOS la abre como pestaña nueva
+   y la respuesta se pierde: "hash_empty_error"). Ahí se usa redirección completa de página. */
+function isMobileAuth(){try{return /iPhone|iPad|iPod|Android|Mobile|Silk|Kindle/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}catch(_){return false;}}
+/* ¿Esta pestaña es la ventana emergente que regresa de Microsoft con la respuesta? (no debe procesarla: la lee la ventana original) */
+function isAuthPopupResponse(){try{return /[#&?](code|error)=/.test(location.hash)&&!!window.opener&&window.opener!==window;}catch(_){return false;}}
+async function ensureMsal(cfg){
+  if(_msalApp)return _msalApp;
+  if(!_msalInitP)_msalInitP=(async()=>{
+    cfg=cfg||getGraphCfg();
+    const app=new msal.PublicClientApplication({auth:{clientId:cfg.clientId,authority:'https://login.microsoftonline.com/'+cfg.tenantId,redirectUri:location.origin+location.pathname},cache:{cacheLocation:'localStorage',storeAuthStateInCookie:isMobileAuth()}});
+    await app.initialize();
+    if(!isAuthPopupResponse()){try{_msalRedirectResult=await app.handleRedirectPromise();if(_msalRedirectResult&&_msalRedirectResult.account)app.setActiveAccount(_msalRedirectResult.account);}catch(e){_msalRedirectErr=e;console.error(e);}}
+    _msalApp=app;return app;})();
+  try{return await _msalInitP;}catch(e){_msalInitP=null;throw e;}
+}
+function msalAccount(){return _msalApp?(_msalApp.getActiveAccount()||_msalApp.getAllAccounts()[0]||null):null;}
+/* Interacción con Microsoft: ventana emergente en escritorio; redirección completa en celular (la página regresa sola). */
+async function msalInteract(kind,req){
+  const app=await ensureMsal();
+  if(isMobileAuth()){if(kind==='login')await app.loginRedirect(req);else await app.acquireTokenRedirect(req);return new Promise(()=>{});}
+  return kind==='login'?app.loginPopup(req):app.acquireTokenPopup(req);
+}
 function getGraphCfg(){try{const s=JSON.parse(localStorage.getItem(GRAPH_KEY)||'null');return (s&&s.clientId)?s:DEFAULT_GRAPH_CFG;}catch(e){return DEFAULT_GRAPH_CFG;}}
 function repoConfig(){
   const c=getGraphCfg()||{};
@@ -3030,13 +3107,13 @@ function repoConfigSave(){
 async function graphToken(cfg,opts){
   opts=opts||{};
   if(typeof msal==='undefined')throw new Error('No se pudo cargar MSAL (requiere internet).');
-  if(!_msalApp){_msalApp=new msal.PublicClientApplication({auth:{clientId:cfg.clientId,authority:'https://login.microsoftonline.com/'+cfg.tenantId,redirectUri:location.origin+location.pathname},cache:{cacheLocation:'localStorage'}});await _msalApp.initialize();}
+  await ensureMsal(cfg);
   const scopes=['Sites.ReadWrite.All'];
-  let acc=_msalApp.getAllAccounts()[0];
-  if(opts.forceLogin){const r=await _msalApp.loginPopup({scopes,prompt:'login'});acc=r.account;}
-  else if(!acc){const r=await _msalApp.loginPopup({scopes});acc=r.account;}
+  let acc=msalAccount();
+  if(opts.forceLogin){const r=await msalInteract('login',{scopes,prompt:'login'});acc=r.account;_msalApp.setActiveAccount(acc);}
+  else if(!acc){const r=await msalInteract('login',{scopes});acc=r.account;_msalApp.setActiveAccount(acc);}
   try{return (await _msalApp.acquireTokenSilent({scopes,account:acc})).accessToken;}
-  catch(e){return (await _msalApp.acquireTokenPopup({scopes})).accessToken;}
+  catch(e){return (await msalInteract('token',{scopes,account:acc})).accessToken;}
 }
 async function repoSave(){
   const cfg=getGraphCfg();
@@ -3271,8 +3348,14 @@ function relock(){
 async function initAuthGate(){
   const g=$('authGate'); if(!g)return;
   const msg=$('authMsg'), btn=$('authBtn'), lbtn=$('authLocalBtn');
-  btn.onclick=async()=>{btn.disabled=true;msg.textContent='Abriendo el inicio de sesión de Microsoft…';try{await graphToken(getGraphCfg(),{forceLogin:true});setAuthAt(Date.now());unlockApp('full');}catch(e){btn.disabled=false;msg.textContent='No se pudo iniciar sesión: '+((e&&e.message)||e)+'. Inténtalo de nuevo.';}};
+  btn.onclick=async()=>{btn.disabled=true;msg.textContent=isMobileAuth()?'Redirigiendo al inicio de sesión de Microsoft…':'Abriendo el inicio de sesión de Microsoft…';try{await graphToken(getGraphCfg(),{forceLogin:true});setAuthAt(Date.now());unlockApp('full');}catch(e){btn.disabled=false;msg.textContent='No se pudo iniciar sesión: '+((e&&e.message)||e)+'. Inténtalo de nuevo.';}};
   lbtn.onclick=()=>unlockApp('local');
+  // Regreso de Microsoft por redirección (celular): completar el inicio de sesión
+  if(typeof msal!=='undefined'&&navigator.onLine!==false){
+    try{await ensureMsal(getGraphCfg());}catch(e){_msalRedirectErr=_msalRedirectErr||e;}
+    if(_msalRedirectResult&&_msalRedirectResult.account){setAuthAt(Date.now());unlockApp('full');return;}
+    if(_msalRedirectErr){msg.textContent='No se pudo iniciar sesión: '+((_msalRedirectErr&&_msalRedirectErr.message)||_msalRedirectErr)+'. Inténtalo de nuevo.';btn.style.display='';btn.disabled=false;return;}
+  }
   // Sin conexión: permitir acceso en modo local (sin repositorio ni catálogo)
   if(typeof navigator!=='undefined' && navigator.onLine===false){
     msg.textContent='Sin conexión a internet. Puedes entrar en modo local: usarás las calculadoras y el guardado en tu equipo, pero no el repositorio ni el catálogo central.';
@@ -3288,6 +3371,7 @@ async function initAuthGate(){
 }
 /* ============================ INIT ============================ */
 function init(){
+  if(isAuthPopupResponse()){document.body.innerHTML='<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0f172a;color:#cbd5e1;font:15px -apple-system,Segoe UI,Arial,sans-serif;padding:24px;text-align:center">Completando inicio de sesión… puedes cerrar esta ventana si no se cierra sola.</div>';return;}
   buildTabs();showView('proyecto');
   try{const _lm='<img src="'+LOGO_MARK+'" alt="Sipnology">';if($('hlogo'))$('hlogo').innerHTML=_lm;if($('authLogo'))$('authLogo').innerHTML=_lm;}catch(e){}
   loadCatalog();fillDirectories();loadBase();applyQuoteTarifas();pushToInputs();bindHeaderInputs();renderTarifas();
