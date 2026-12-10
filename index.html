@@ -222,7 +222,6 @@ select.cursel{width:auto;min-width:62px;padding:3px 4px;font-size:12px;font-weig
   #quoteDoc{padding:14px 12px;font-size:11.5px;border-radius:6px}
   #quoteDoc .qhead{flex-direction:column;align-items:flex-start;gap:8px}
   #quoteDoc table[style*="width:46%"]{width:100%!important}
-  #floatCalc{max-width:calc(100vw - 16px)}
 }
 @media (max-width:420px){
   .kpis{grid-template-columns:1fr!important}
@@ -231,7 +230,7 @@ select.cursel{width:auto;min-width:62px;padding:3px 4px;font-size:12px;font-weig
 /* ============================ FASE 2 · NUEVO DISEÑO (naranja y logo Sipnology) ============================ */
 :root{--bg:#0b1220;--panel:#111a2e;--card:#111a2e;--line:#233150;--ink:#e6ecf7;--mut:#8b9bb8;--acc:#E8632A;--chip:#16213a;--or:#E8632A;--or2:#ff7a3d;--side:#0e1628}
 body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
-#shell{display:grid;grid-template-columns:216px minmax(0,1fr);min-height:100vh}
+#shell{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
 #sidenav{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--side);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:2px;z-index:25}
 #sidenav .brand{display:flex;align-items:center;gap:9px;padding:2px 6px 16px}
 #sidenav .brand b{color:var(--or);font-size:15px;font-weight:800;letter-spacing:.7px;display:block;line-height:1.15}
@@ -306,6 +305,22 @@ body.navmini #sidenav .brand{justify-content:center;padding:2px 0 16px}
 body.navmini .navlist .tab,body.navmini .navtool{justify-content:center;padding:10px 0}
 body.navmini .navlist .tab i,body.navmini .navtool i{width:auto;font-size:15px}
 body.navmini #navMiniBtn i{transform:scaleX(-1)}
+
+/* Configuración (tarjetas) y páginas de administración */
+.cfghead{margin:4px 2px 14px}.cfghead h2{margin:0 0 4px;font-size:18px}
+.cfgcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.cfgcard{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;color:var(--ink);cursor:pointer;font-family:inherit;transition:border-color .12s,transform .12s}
+.cfgcard:hover{border-color:var(--or);transform:translateY(-1px)}
+.cfgcard i{font-style:normal;font-size:20px;width:40px;height:40px;border-radius:11px;background:rgba(232,99,42,.15);color:var(--or2);display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.cfgcard b{font-size:14.5px}.cfgcard span{color:var(--mut);font-size:12px;line-height:1.45}
+.cfgback{display:inline-block;color:var(--or2);cursor:pointer;font-size:12px;font-weight:700;margin-bottom:8px}
+.cfgback:hover{text-decoration:underline}
+.phs{display:block;margin-top:6px;font-family:ui-monospace,Menlo,monospace;color:#ffb38a;font-size:11.5px}
+.mailprev{margin-top:14px;background:#fff;color:#222;border-radius:10px;padding:14px 16px;font-size:13px;font-family:Arial,Helvetica,sans-serif}
+.mailprev .small{color:#888}
+.navtools .tab.navtool{margin:0;padding:8px 10px}
+.navtools .tab.navtool.active{background:rgba(232,99,42,.15);color:#fff;box-shadow:inset 3px 0 0 var(--or);margin:0;padding:8px 10px}
+body.navmini .navtools .tab.navtool{justify-content:center;padding:10px 0}
 @media (max-width:1100px){#topbar .acts .tb:not(#btnGuardar) .lb{display:none}}
 @media (max-width:760px){
   #shell{grid-template-columns:1fr}
@@ -349,9 +364,7 @@ body.navmini #navMiniBtn i{transform:scaleX(-1)}
   <div class="brand"><span id="hlogo"></span><div><b>SIPNOLOGY</b><small>COTIZADOR</small></div></div>
   <nav id="tabs" class="navlist"></nav>
   <div class="navtools">
-    <button class="navtool" data-reqonline="1" onclick="syncCatalog()" title="Sincroniza oficinas, clientes, preventa y ejecutivos con el catálogo central"><i>⟳</i><span class="nl">Sincronizar catálogo</span></button>
-    <button class="navtool" onclick="refreshQuoteTarifas()" title="Aplica las tarifas vigentes a esta cotización (re-cotizar). Cambia los importes."><i>％</i><span class="nl">Refrescar tarifas</span></button>
-    <button class="navtool" onclick="toggleCalc()"><i>🧮</i><span class="nl">Calculadora</span></button>
+    <div class="tab navtool" data-t="bitacora" role="button" tabindex="0" onclick="showView('bitacora')" title="Bitácora de actividad"><i>☷</i><span class="nl">Bitácora</span></div>
     <button class="navtool" id="navMiniBtn" onclick="toggleNavMini()" title="Contraer / expandir el menú"><i>⟨</i><span class="nl">Contraer menú</span></button>
   </div>
 </aside>
@@ -365,33 +378,18 @@ body.navmini #navMiniBtn i{transform:scaleX(-1)}
   </div>
   <div class="acts">
     <button class="btn sec tb" data-menu="1" onclick="openMenuBtn(event,'fileMenu')" title="Nueva, abrir o restablecer"><span class="ic">📁</span><span class="lb">Archivo ▾</span></button>
-    <button class="btn sec tb" data-menu="1" onclick="openMenuBtn(event,'importMenu')" title="Plantillas y carga masiva"><span class="ic">⤓</span><span class="lb">Importar ▾</span></button>
     <button class="btn sec tb" data-menu="1" onclick="openMenuBtn(event,'exportMenu')" title="PDF, Excel, .json y envío por correo"><span class="ic">⤒</span><span class="lb">Exportar ▾</span></button>
     <div class="splitbtn"><button id="btnGuardar" class="btn tb" onclick="guardarAhora()" title="Guardar en SharePoint (⌘S / Ctrl+S)"><span class="ic">💾</span><span class="lb">Guardar</span></button><button class="btn caret" data-menu="1" onclick="toggleSaveMenu(event)" title="Más opciones de guardado" aria-label="Más opciones de guardado">▾</button></div>
   </div>
   <div id="userBox" class="userbox"></div>
 </header>
 <input type="file" id="fileInput" accept=".json" style="display:none" onchange="loadProject(event)">
-<input type="file" id="imp_mat" accept=".xlsx" style="display:none" onchange="importBulk('mat',event)">
-<input type="file" id="imp_con" accept=".xlsx" style="display:none" onchange="importBulk('con',event)">
 
 <div id="fileMenu" class="menu" role="menu">
   <div class="mh">COTIZACIÓN</div>
   <button onclick="closeMenus();newProject()">✨ Nueva cotización</button>
   <button data-reqonline="1" onclick="closeMenus();repoOpen()">☁️ Abrir del repositorio…</button>
   <button onclick="closeMenus();abrirLocal()">📂 Abrir archivo .json de mi equipo…</button>
-  <div class="sep"></div>
-  <button onclick="closeMenus();resetBase()">↺ Restablecer en blanco</button>
-</div>
-<div id="importMenu" class="menu" role="menu">
-  <div class="mh">MATERIALES</div>
-  <button onclick="closeMenus();downloadTemplate('mat')">⬇️ Descargar plantilla de materiales</button>
-  <button onclick="closeMenus();$('imp_mat').click()">⬆️ Cargar plantilla de materiales…</button>
-  <div class="mh">CONTRATOS</div>
-  <button onclick="closeMenus();downloadTemplate('con')">⬇️ Descargar plantilla de contratos</button>
-  <button onclick="closeMenus();$('imp_con').click()">⬆️ Cargar plantilla de contratos…</button>
-  <div class="mh">PROYECTO</div>
-  <button onclick="closeMenus();abrirLocal()">📂 Abrir configuración (.json)…</button>
 </div>
 <div id="exportMenu" class="menu" role="menu">
   <div class="mh">EXPORTAR</div>
@@ -460,23 +458,6 @@ body.navmini #navMiniBtn i{transform:scaleX(-1)}
           <tbody id="hist_body"></tbody>
         </table>
       </div>
-    </div>
-    <div class="card">
-      <h2>Bitácora de actividad</h2>
-      <div class="row" style="gap:14px;align-items:center;margin:8px 0;flex-wrap:wrap">
-        <label class="row" style="gap:6px;align-items:center">Mostrar
-          <select id="log_size" onchange="bitSetSize(this.value)" style="width:auto"><option>5</option><option selected>10</option><option>25</option><option>50</option></select>
-          registros</label>
-        <button class="btn sec" onclick="loadCentralLog()" title="Vuelve a leer la bitácora desde SharePoint">↻ Refrescar</button>
-        <span id="log_count" class="small" style="color:#889"></span>
-      </div>
-      <div style="overflow-x:auto">
-        <table id="log_table">
-          <thead><tr><th class="fitc">Fecha</th><th class="fitc">Hora</th><th class="l">Evento</th><th class="l">Detalle</th><th class="l">Usuario</th></tr></thead>
-          <tbody id="log_body"></tbody>
-        </table>
-      </div>
-      <div class="row" id="log_pager" style="gap:6px;justify-content:center;margin-top:8px"></div>
     </div>
   </section>
 
@@ -775,9 +756,64 @@ body.navmini #navMiniBtn i{transform:scaleX(-1)}
     </div>
   </section>
 
+  <!-- ===================== BITÁCORA ===================== -->
+  <section class="view" data-view="bitacora">
+    <div class="card">
+      <h2>Bitácora de actividad</h2>
+      <div class="row" style="gap:14px;align-items:center;margin:8px 0;flex-wrap:wrap">
+        <label class="row" style="gap:6px;align-items:center">Mostrar
+          <select id="log_size" onchange="bitSetSize(this.value)" style="width:auto"><option>5</option><option selected>10</option><option>25</option><option>50</option></select>
+          registros</label>
+        <button class="btn sec" onclick="loadCentralLog()" title="Vuelve a leer la bitácora desde SharePoint">↻ Refrescar</button>
+        <span id="log_count" class="small" style="color:#889"></span>
+      </div>
+      <div style="overflow-x:auto">
+        <table id="log_table">
+          <thead><tr><th class="fitc">Fecha</th><th class="fitc">Hora</th><th class="l">Evento</th><th class="l">Detalle</th><th class="l">Usuario</th></tr></thead>
+          <tbody id="log_body"></tbody>
+        </table>
+      </div>
+      <div class="row" id="log_pager" style="gap:6px;justify-content:center;margin-top:8px"></div>
+    </div>
+  </section>
+
+  <!-- ===================== CONFIGURACIÓN (solo administradores) ===================== -->
+  <section class="view" data-view="config">
+    <div class="cfghead"><h2>Configuración</h2><div class="hint">Solo administradores. Los cambios se guardan en SharePoint y aplican a todos los usuarios.</div></div>
+    <div class="cfgcards">
+      <button class="cfgcard" onclick="showView('tarifas')"><i>％</i><b>Tarifario</b><span>Costos por perfil, dispositivos, SLA, recargos y descuentos por volumen y plazo.</span></button>
+      <button class="cfgcard" onclick="showView('cfgcond')"><i>§</i><b>Condiciones comerciales</b><span>Texto base y validez que se cargan en cada cotización nueva.</span></button>
+      <button class="cfgcard" onclick="showView('cfgmail')"><i>✉</i><b>Correo de envío</b><span>Asunto y mensaje base al enviar una cotización por correo.</span></button>
+      <button class="cfgcard" onclick="repoConfig()"><i>☁</i><b>Repositorio SharePoint</b><span>Aplicación de Microsoft 365, sitio y biblioteca donde se guardan las cotizaciones.</span></button>
+    </div>
+  </section>
+  <section class="view" data-view="cfgcond">
+    <div class="card">
+      <a class="cfgback" onclick="showView('config')">← Configuración</a>
+      <h2>Plantilla de condiciones comerciales</h2>
+      <div class="hint">Es el texto con el que nace cada cotización <b>nueva</b>. Las cotizaciones existentes conservan el suyo (puedes aplicarlo a la abierta con el botón).</div>
+      <div style="width:240px;margin-bottom:12px"><label class="f">Validez por defecto (días)</label><input id="tpl_validez" type="number" min="0" step="1" style="text-align:center"></div>
+      <label class="f">Condiciones comerciales</label><textarea id="tpl_cond" rows="18" style="line-height:1.5;resize:vertical"></textarea>
+      <div class="row" style="margin-top:12px"><button class="btn" onclick="savePlantillas('cond')">💾 Guardar plantilla</button><button class="btn sec" onclick="applyCondToQuote()">Aplicar a la cotización abierta</button><button class="btn sec" onclick="restoreTpl('cond')">Restaurar texto original</button><span id="tpl_cond_st" class="small"></span></div>
+    </div>
+  </section>
+  <section class="view" data-view="cfgmail">
+    <div class="card">
+      <a class="cfgback" onclick="showView('config')">← Configuración</a>
+      <h2>Plantilla del correo de envío</h2>
+      <div class="hint">Se usa al abrir «Enviar por correo». Puedes usar estos campos y se sustituyen automáticamente:
+        <span class="phs">{cliente} {contacto} {oportunidad} {version} {ejecutivo} {preventa} {remitente}</span></div>
+      <label class="f">Asunto</label><input id="tpl_subj" style="margin-bottom:12px">
+      <label class="f">Mensaje</label><textarea id="tpl_body" rows="10" style="line-height:1.5;resize:vertical"></textarea>
+      <div class="row" style="margin-top:12px"><button class="btn" onclick="savePlantillas('mail')">💾 Guardar plantilla</button><button class="btn sec" onclick="previewMailTpl()">👁 Vista previa con la cotización abierta</button><button class="btn sec" onclick="restoreTpl('mail')">Restaurar texto original</button><span id="tpl_mail_st" class="small"></span></div>
+      <div id="tpl_preview" class="mailprev" style="display:none"></div>
+    </div>
+  </section>
+
   <!-- ===================== TARIFAS ===================== -->
   <section class="view" data-view="tarifas">
     <div class="card">
+      <a class="cfgback" onclick="showView('config')">← Configuración</a>
       <h2>Tarifas y catálogos (hoja DATA)</h2>
       <div class="notice">Replican el catálogo del Excel. Afecta el cálculo en vivo (no el Excel exportado, que usa las tarifas del template).</div>
       <div class="notice" style="border-left:4px solid #E8632A"><b>Todos los costos están expresados en Dólares Americanos (USD).</b></div>
@@ -802,7 +838,6 @@ body.navmini #navMiniBtn i{transform:scaleX(-1)}
     </div>
   </section>
 </div>
-<div id="totbar" aria-live="polite"></div>
 </div><!-- /mainCol -->
 </div><!-- /shell -->
 <nav id="mtabs" aria-label="Navegación móvil"></nav>
@@ -811,45 +846,6 @@ body.navmini #navMiniBtn i{transform:scaleX(-1)}
 <div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
 <div class="busy-ov" id="busyOverlay" aria-live="polite" aria-hidden="true"><div class="busy-box"><div class="busy-dots"><span></span><span></span><span></span></div><div class="busy-text" id="busyText">Procesando…</div></div></div>
 
-<!-- CALCULADORA FLOTANTE -->
-<style>
-#floatCalc{position:fixed;top:120px;right:40px;width:238px;background:#fff;border:1px solid #e2c4b2;border-radius:12px;box-shadow:0 12px 34px rgba(0,0,0,.28);z-index:9999;overflow:hidden}
-#fcHead{background:#E8632A;color:#fff;padding:8px 12px;font-weight:700;cursor:move;display:flex;justify-content:space-between;align-items:center;user-select:none}
-#fcClose{cursor:pointer;font-weight:400;opacity:.9;padding:0 4px}
-#fcDisp{width:100%;box-sizing:border-box;border:none;border-bottom:1px solid #eee;padding:12px;font-size:22px;text-align:right;background:#fdf3ec;color:#2a2a2a}
-#fcKeys{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px}
-.fck{padding:12px 0;border:none;border-radius:8px;background:#f3f3f3;font-size:16px;cursor:pointer}
-.fck:hover{background:#e9e9e9}
-.fcop{background:#f6e0d3;color:#c9531f;font-weight:700}
-.fcop:hover{background:#f0d0be}
-.fceq{background:#E8632A;color:#fff;font-weight:700}
-.fceq:hover{background:#d4551f}
-</style>
-<div id="floatCalc" style="display:none">
-  <div id="fcHead">🧮 Calculadora<span style="display:flex;gap:10px;align-items:center;font-size:15px"><span id="fcCopy" title="Copiar (⌘/Ctrl+C)" style="cursor:pointer">⧉</span><span id="fcPaste" title="Pegar (⌘/Ctrl+V)" style="cursor:pointer">📋</span><span id="fcClose" onclick="toggleCalc(false)" style="cursor:pointer">✕</span></span></div>
-  <input id="fcDisp" readonly value="0">
-  <div id="fcKeys">
-    <button type="button" class="fck fcop" data-k="C">C</button>
-    <button type="button" class="fck fcop" data-k="←">←</button>
-    <button type="button" class="fck fcop" data-k="%">%</button>
-    <button type="button" class="fck fcop" data-k="/">÷</button>
-    <button type="button" class="fck" data-k="7">7</button>
-    <button type="button" class="fck" data-k="8">8</button>
-    <button type="button" class="fck" data-k="9">9</button>
-    <button type="button" class="fck fcop" data-k="*">×</button>
-    <button type="button" class="fck" data-k="4">4</button>
-    <button type="button" class="fck" data-k="5">5</button>
-    <button type="button" class="fck" data-k="6">6</button>
-    <button type="button" class="fck fcop" data-k="-">−</button>
-    <button type="button" class="fck" data-k="1">1</button>
-    <button type="button" class="fck" data-k="2">2</button>
-    <button type="button" class="fck" data-k="3">3</button>
-    <button type="button" class="fck fcop" data-k="+">+</button>
-    <button type="button" class="fck" data-k="0" style="grid-column:span 2">0</button>
-    <button type="button" class="fck" data-k=".">.</button>
-    <button type="button" class="fck fceq" data-k="=">=</button>
-  </div>
-</div>
 
 <script>
 /* ============================ CONFIG / TARIFAS (desde DATA) ============================ */
@@ -947,6 +943,7 @@ const DEV_ROWS = {
 /* Mapeo de exportación a Excel: bloques de tareas del template */
 
 /* ============================ STATE ============================ */
+var _PLT=null;try{_PLT=JSON.parse(localStorage.getItem('sip_plantillas')||'null');}catch(_){_PLT=null;}   // plantillas centrales (caché)
 let S = blankState();
 /* Proyecto en blanco (sin datos de muestra ni filas): usado al iniciar y en "Nuevo" */
 function blankState(){
@@ -957,7 +954,7 @@ function blankState(){
   st.sa.onsite=[];st.sa.cotiz.rows=[];st.sa.sacalc.rows=[];
   ['basic','adv','end'].forEach(k=>{Object.keys(st.sa.dev[k]).forEach(r=>{st.sa.dev[k][r]=0;});});
   st.mat.rows=[];st.con.rows=[];
-  st.comercial={notas:'',condiciones:DEFAULT_CONDICIONES,comisiones:[],validez:15};
+  st.comercial={notas:'',condiciones:pltCond(),comisiones:[],validez:pltValidez()};
   st.historial=[];st.bitacora=[];
   return st;
 }
@@ -982,7 +979,7 @@ function defaultState(){
   st.sa.onsite=[{r:84,d:'Recurso 1',cant:0,costo:0,carga:0.42,margin:0.4,meses:1},{r:85,d:'Recurso 2',cant:0,costo:0,carga:0.42,margin:0.4,meses:1},{r:86,d:'Recurso 3',cant:0,costo:0,carga:0.42,margin:0.4,meses:1}];
   for(let i=0;i<21;i++) st.mat.rows.push({prov:i===0?'INGRAM':'',marca:i===0?'Cisco':'',item:'',sku:'',desc:'',pl:0,qty:0,disc:0,margin:0.15});
   for(let i=0;i<19;i++) st.con.rows.push({prov:i===0?'INGRAM':'',marca:i===0?'Cisco':'',item:'',sku:'',desc:'',pl:0,qty:0,disc:0,margin:0.2});
-  st.comercial={notas:'',condiciones:DEFAULT_CONDICIONES,comisiones:[{partida:'1',desc:'',cant:1,monto:0,nota:''}],validez:15};
+  st.comercial={notas:'',condiciones:pltCond(),comisiones:[{partida:'1',desc:'',cant:1,monto:0,nota:''}],validez:pltValidez()};
   st.historial=[];st.bitacora=[];
   // ---- Datos de MUESTRA (para visualizar la cotización sin recapturar) ----
   st.proyecto.empresa='BBVA'; st.proyecto.contacto='Luis Octavio Rubio';
@@ -1421,7 +1418,7 @@ const VIEW_RENDER={ingenieria:()=>renderIng(),sa:()=>renderSA(),materiales:()=>{
 let _curView='proyecto';const _dirty=new Set(Object.keys(VIEW_RENDER));
 function viewRoot(v){return document.querySelector('.view[data-view="'+v+'"]');}
 function renderView(v){const fn=VIEW_RENDER[v];_dirty.delete(v);if(!fn)return;fn();const root=viewRoot(v);rteFill(root);bindRTE(root);bindRowDnD(root);growAll(root);}
-function renderResults(){Object.keys(VIEW_RENDER).forEach(k=>_dirty.add(k));renderView(_curView);try{renderHeaderQuoteTitle();}catch(e){}try{renderTotbar();updateNavBadges();}catch(e){}}
+function renderResults(){Object.keys(VIEW_RENDER).forEach(k=>_dirty.add(k));renderView(_curView);try{renderHeaderQuoteTitle();}catch(e){}try{updateNavBadges();}catch(e){}}
 function renderAllViews(){Object.keys(VIEW_RENDER).forEach(k=>{const fn=VIEW_RENDER[k];fn();});rteFill();bindRTE();bindRowDnD();growAll();_dirty.clear();}
 function renderComis(){
   const R=LAST;
@@ -2083,8 +2080,9 @@ function enviarEjecutivo(){
   const cont=cli?cli.contactos.find(c=>c.nombre===p.contacto):null;
   const to=am?am.email:'';
   const cc='';   // CC vacío por defecto (evita envíos no autorizados al cliente)
-  const asunto='Cotización '+(p.empresa||'')+(p.oportunidad?(' - '+p.oportunidad):'')+(p.version?(' ('+p.version+')'):'');
-  const cuerpo='Hola,\n\nAdjunto la cotización'+(p.oportunidad?(' "'+p.oportunidad+'"'):'')+(p.empresa?(' para '+p.empresa):'')+', junto con su archivo de configuración.\n\nQuedo atento a cualquier comentario.\n\nSaludos.';
+  const _mt=pltMail(),_mv=mailVars();
+  const asunto=fillTpl(_mt.asunto,_mv,true);
+  const cuerpo=fillTpl(_mt.cuerpo,_mv,false);
   $('modal').innerHTML=`<h3>Enviar cotización por correo</h3>
     <div class="grid" style="gap:10px">
       <div><label class="f">Para</label><input id="em_to" value="${esc(to)}" placeholder="correo@dominio.com"></div>
@@ -3334,6 +3332,7 @@ async function msalInteract(kind,req){
 }
 function getGraphCfg(){try{const s=JSON.parse(localStorage.getItem(GRAPH_KEY)||'null');return (s&&s.clientId)?s:DEFAULT_GRAPH_CFG;}catch(e){return DEFAULT_GRAPH_CFG;}}
 function repoConfig(){
+  if(!tarifasAllowed()){alert('Acceso restringido: la configuración solo está disponible para administradores.');return;}
   const c=getGraphCfg()||{};
   $('modal').innerHTML=`<h3>Configurar repositorio M365</h3>
     <div class="hint">Datos que entrega tu administrador tras registrar la app en Entra ID y crear la biblioteca en SharePoint.</div>
@@ -3526,55 +3525,60 @@ function loadBase(){try{const raw=localStorage.getItem(BASE_KEY);if(!raw)return 
 function saveBase(){try{syncFromInputs();localStorage.setItem(BASE_KEY,JSON.stringify(S));alert('✅ Datos guardados como base. Se cargarán automáticamente cada vez que abras el aplicativo (en este navegador).');}catch(e){alert('No se pudieron guardar los datos: '+e.message);}}
 function resetBase(){if(confirm('¿Restablecer a un proyecto en blanco? Se borrará la base guardada.')){try{localStorage.removeItem(BASE_KEY);}catch(e){}S=blankState();localFileHandle=null;openedFileName=null;hasFile=false;_fileRel=null;_fileETag=null;pushToInputs();recompute();markSaved({when:0});alert('Proyecto restablecido en blanco.');}}
 
-/* ===== Calculadora flotante (arrastrable, operaciones básicas) ===== */
-let fcExpr='';
-function toggleCalc(show){const el=$('floatCalc');const vis=(show===undefined)?(el.style.display==='none'):show;el.style.display=vis?'block':'none';}
-function fcEval(expr){if(!/^[-+*/.()0-9\s]+$/.test(expr))throw new Error('bad');const r=safeArith(expr);if(!isFinite(r))throw new Error('inf');return Math.round((r+Number.EPSILON)*1e8)/1e8;}
-function fcPress(k){const d=$('fcDisp');const ops='+-*/';
-  if(k==='C'){fcExpr='';d.value='0';return;}
-  if(k==='←'){fcExpr=fcExpr.slice(0,-1);d.value=fcExpr||'0';return;}
-  if(k==='='){try{if(!fcExpr)return;fcExpr=String(fcEval(fcExpr));d.value=fcExpr;}catch(e){d.value='Error';fcExpr='';}return;}
-  if(k==='%'){try{fcExpr=String(fcEval(fcExpr)/100);d.value=fcExpr;}catch(e){}return;}
-  if(ops.includes(k)){if(!fcExpr&&k!=='-')return;if(ops.includes(fcExpr.slice(-1)))fcExpr=fcExpr.slice(0,-1);fcExpr+=k;}
-  else{fcExpr+=k;}
-  d.value=fcExpr;}
-function fcInitDrag(){const el=$('floatCalc'),h=$('fcHead');if(!el||!h)return;let dx=0,dy=0,drag=false;
-  const start=(cx,cy)=>{drag=true;dx=cx-el.offsetLeft;dy=cy-el.offsetTop;};
-  const move=(cx,cy)=>{if(!drag)return;let x=cx-dx,y=cy-dy;x=Math.max(0,Math.min(window.innerWidth-el.offsetWidth,x));y=Math.max(0,Math.min(window.innerHeight-el.offsetHeight,y));el.style.left=x+'px';el.style.top=y+'px';el.style.right='auto';};
-  h.addEventListener('mousedown',e=>{start(e.clientX,e.clientY);e.preventDefault();});
-  document.addEventListener('mousemove',e=>move(e.clientX,e.clientY));
-  document.addEventListener('mouseup',()=>{drag=false;});
-  h.addEventListener('touchstart',e=>{const t=e.touches[0];start(t.clientX,t.clientY);},{passive:true});
-  document.addEventListener('touchmove',e=>{if(!drag)return;const t=e.touches[0];move(t.clientX,t.clientY);},{passive:false});
-  document.addEventListener('touchend',()=>{drag=false;});
-  el.querySelectorAll('.fck').forEach(b=>b.addEventListener('click',()=>fcPress(b.dataset.k)));
-  const cp=$('fcCopy'),ps=$('fcPaste');
-  if(cp)cp.addEventListener('click',()=>{try{navigator.clipboard.writeText($('fcDisp').value);cp.textContent='✓';setTimeout(()=>cp.textContent='⧉',800);}catch(e){}});
-  if(ps)ps.addEventListener('click',()=>{if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(fcSetFromText).catch(()=>{});});
-  document.addEventListener('keydown',(e)=>{
-    if(!el||el.style.display==='none')return;
-    const t=document.activeElement, inField=t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName);
-    if(inField)return;
-    const key=(e.key||'').toLowerCase();
-    if((e.metaKey||e.ctrlKey)&&key==='c'){try{navigator.clipboard.writeText($('fcDisp').value);}catch(_){}}
-    if((e.metaKey||e.ctrlKey)&&key==='v'){e.preventDefault();if(navigator.clipboard&&navigator.clipboard.readText)navigator.clipboard.readText().then(fcSetFromText).catch(()=>{});}
-  });}
-function fcSetFromText(t){const s=String(t==null?'':t).replace(/,/g,'').replace(/[^0-9+\-*/().]/g,'').trim();if(!s)return;fcExpr=s;const d=$('fcDisp');if(d)d.value=s;}
-
 /* ============================ TABS ============================ */
+/* ============================ PLANTILLAS (condiciones comerciales + correo) — Sistema/_plantillas_sipnology.json ============================ */
+const PLT_FILE='_plantillas_sipnology.json';
+const DEFAULT_MAIL={asunto:'Cotización {cliente} - {oportunidad} ({version})',cuerpo:'Hola,\n\nAdjunto la cotización "{oportunidad}" para {cliente}, junto con su archivo de configuración.\n\nQuedo atento a cualquier comentario.\n\nSaludos.'};
+function pltCond(){return (_PLT&&typeof _PLT.condiciones==='string'&&_PLT.condiciones.trim())?_PLT.condiciones:DEFAULT_CONDICIONES;}
+function pltValidez(){return (_PLT&&_PLT.validez!=null&&_PLT.validez!=='')?num(_PLT.validez):15;}
+function pltMail(){const m=(_PLT&&_PLT.correo)||{};return {asunto:m.asunto||DEFAULT_MAIL.asunto,cuerpo:m.cuerpo||DEFAULT_MAIL.cuerpo};}
+function setPLT(v){_PLT=v||null;try{localStorage.setItem('sip_plantillas',JSON.stringify(_PLT));}catch(_){}}
+async function pullPlantillasSilent(){_busySilent++;try{if(!repoReady())return;const t=await graphTokenSilent();if(!t)return;const H={Authorization:'Bearer '+t};
+  const drive=await sysDrive(H);const cur=await gReadText(H,drive,SYS_DIR+'/'+PLT_FILE);if(cur.exists&&cur.text){try{setPLT(JSON.parse(cur.text));}catch(_){}}}catch(_){}finally{_busySilent--;}}
+function mailVars(){const p=S.proyecto||{};return {cliente:p.empresa||'',contacto:p.contacto||'',oportunidad:p.oportunidad||'',version:p.version||'',ejecutivo:p.ejecutivo||'',preventa:p.preventa||'',remitente:currentUserName()};}
+function fillTpl(t,v,isSubject){let s=String(t||'').replace(/\{(\w+)\}/g,(m,k)=>(k in v)?v[k]:m);
+  s=s.replace(/""/g,'').replace(/\(\s*\)/g,'');
+  if(isSubject)s=s.replace(/\s+-\s*(?=$|\()/g,' ').replace(/^\s*-\s+/,'').replace(/\s{2,}/g,' ').trim();
+  else s=s.replace(/ para ,/g,',').replace(/ {2,}/g,' ');
+  return s;}
+function fillPlantillasForm(){if(!tarifasAllowed())return;
+  if($('tpl_cond'))$('tpl_cond').value=pltCond();if($('tpl_validez'))$('tpl_validez').value=pltValidez();
+  const m=pltMail();if($('tpl_subj'))$('tpl_subj').value=m.asunto;if($('tpl_body'))$('tpl_body').value=m.cuerpo;
+  const pv=$('tpl_preview');if(pv)pv.style.display='none';['tpl_cond_st','tpl_mail_st'].forEach(id=>{const e=$(id);if(e)e.textContent='';});}
+async function savePlantillas(kind){if(!tarifasAllowed()){alert('Solo administradores.');return;}
+  const st=$(kind==='cond'?'tpl_cond_st':'tpl_mail_st');
+  const part=kind==='cond'?{condiciones:$('tpl_cond').value,validez:num($('tpl_validez').value)}:{correo:{asunto:$('tpl_subj').value.trim(),cuerpo:$('tpl_body').value}};
+  if(!repoReady()){alert('Guardar plantillas requiere la sesión iniciada (no disponible en modo local).');return;}
+  busyOn('Guardando plantilla…');
+  try{const t=await graphToken(getGraphCfg());const res=await gUpdateJSON({Authorization:'Bearer '+t},SYS_DIR+'/'+PLT_FILE,cur=>Object.assign({},cur||{},part,{actualizado:new Date().toISOString(),por:currentUserName()}));
+    setPLT(res.value);if(st){st.textContent='Guardado ✓';st.style.color='#4ade80';}logEvent('Plantilla',kind==='cond'?'Condiciones comerciales actualizadas':'Correo de envío actualizado');toast('✓ Plantilla guardada para todos los usuarios','ok');}
+  catch(e){alert('No se pudo guardar la plantilla: '+((e&&e.message)||e)+(/40[13]/.test(String(e&&e.message))?'\n\nTu cuenta no tiene permiso de edición sobre el archivo de plantillas.':''));}
+  finally{busyOff();}}
+function restoreTpl(kind){if(kind==='cond'){$('tpl_cond').value=DEFAULT_CONDICIONES;$('tpl_validez').value=15;}else{$('tpl_subj').value=DEFAULT_MAIL.asunto;$('tpl_body').value=DEFAULT_MAIL.cuerpo;}toast('Texto original cargado. Presiona «Guardar plantilla» para aplicarlo.');}
+function applyCondToQuote(){if(!confirm('¿Reemplazar las condiciones comerciales de la cotización abierta por esta plantilla?'))return;
+  if(!S.comercial)S.comercial={notas:'',condiciones:'',comisiones:[]};S.comercial.condiciones=$('tpl_cond').value;S.comercial.validez=num($('tpl_validez').value);
+  pushToInputs();recompute();toast('Condiciones aplicadas a la cotización abierta (recuerda guardar).','ok');}
+function previewMailTpl(){const v=mailVars();const b=$('tpl_preview');b.style.display='block';
+  b.innerHTML='<div class="small" style="margin-bottom:6px">Vista previa con la cotización abierta</div><b>'+esc(fillTpl($('tpl_subj').value,v,true))+'</b><div style="white-space:pre-wrap;margin-top:8px">'+esc(fillTpl($('tpl_body').value,v,false))+'</div>';}
 /* ============================ NAVEGACIÓN (Fase 2: barra lateral + barra inferior en celular) ============================ */
 const VIEWS=[['proyecto','Registro Proyecto'],['ingenieria','Calculadora Ingeniería'],['sa','Calculadora Serv. Admin'],['materiales','Materiales y Contratos'],['comercial','Condiciones comerciales'],['resumen','Resumen Financiero'],['cotizacion','Cotización'],['tarifas','Tarifas']];
-const NAV_META={proyecto:{ic:'①',sh:'Proyecto'},ingenieria:{ic:'⚙',sh:'Ingeniería'},sa:{ic:'☰',sh:'Serv. Admin'},materiales:{ic:'▦',sh:'Materiales'},comercial:{ic:'§',sh:'Condiciones'},resumen:{ic:'$',sh:'Resumen'},cotizacion:{ic:'▤',sh:'Cotización'},tarifas:{ic:'％',sh:'Tarifas'}};
+const NAV_META={proyecto:{ic:'①',sh:'Proyecto'},ingenieria:{ic:'⚙',sh:'Ingeniería'},sa:{ic:'☰',sh:'Serv. Admin'},materiales:{ic:'▦',sh:'Materiales y Contratos',m:'Materiales'},comercial:{ic:'§',sh:'Condiciones'},resumen:{ic:'$',sh:'Resumen'},cotizacion:{ic:'▤',sh:'Cotización'},tarifas:{ic:'％',sh:'Tarifas'},bitacora:{ic:'☷',sh:'Bitácora'},config:{ic:'⛭',sh:'Configuración'}};
+const ADMIN_VIEWS=['config','tarifas','cfgcond','cfgmail'];
 const MTABS=['proyecto','ingenieria','materiales','resumen','cotizacion'];
 function navItem(v,label){const m=NAV_META[v]||{ic:'•'};return `<div class="tab${_curView===v?' active':''}" data-t="${v}" role="button" tabindex="0" onclick="showView('${v}')" onkeydown="if(event.key==='Enter')showView('${v}')" title="${esc(label)}"><i>${m.ic}</i><span class="nl">${esc(m.sh||label)}</span><span class="bd" data-bd="${v}"></span></div>`;}
-function buildTabs(){const adm=(typeof tarifasAllowed==='function')&&tarifasAllowed();
+function buildTabs(){const adm=(typeof tarifasAllowed==='function')&&tarifasAllowed();const off=(typeof authState!=='undefined'&&authState==='local');
   const main=VIEWS.filter(v=>v[0]!=='tarifas').map(v=>navItem(v[0],v[1])).join('');
-  $('tabs').innerHTML=main+'<div class="navsep"></div>'+(adm?navItem('tarifas','Tarifas'):'')+`<div class="tab" role="button" tabindex="0" onclick="repoConfig()" title="Configurar repositorio M365"><i>⛭</i><span class="nl">Configuración</span></div>`;
-  const mt=$('mtabs');if(mt)mt.innerHTML=MTABS.map(v=>`<button class="tab${_curView===v?' active':''}" data-t="${v}" onclick="showView('${v}')"><i>${NAV_META[v].ic}</i>${NAV_META[v].sh}</button>`).join('')+`<button class="mt-more" data-menu="1" onclick="openMoreMenu(event)"><i>⋯</i>Más</button>`;
-  try{updateNavBadges();}catch(_){}}
-function openMoreMenu(ev){ev.stopPropagation();const adm=tarifasAllowed();const items=VIEWS.filter(v=>!MTABS.includes(v[0])&&(v[0]!=='tarifas'||adm));
-  $('moreMenu').innerHTML='<div class="mh">SECCIONES</div>'+items.map(v=>`<button onclick="closeMenus();showView('${v[0]}')">${NAV_META[v[0]].ic} ${esc(v[1])}</button>`).join('')
-   +'<div class="mh">HERRAMIENTAS</div><button onclick="closeMenus();toggleCalc()">🧮 Calculadora</button><button data-reqonline="1" onclick="closeMenus();syncCatalog()">⟳ Sincronizar catálogo</button><button onclick="closeMenus();refreshQuoteTarifas()">％ Refrescar tarifas</button><button onclick="closeMenus();repoConfig()">⛭ Configuración</button>';
+  const tools=`<button class="navtool" data-reqonline="1" ${off?'disabled':''} onclick="syncCatalog()" title="Sincroniza oficinas, clientes, preventa y ejecutivos con el catálogo central"><i>⟳</i><span class="nl">Sincronizar catálogo</span></button>`
+    +`<button class="navtool" onclick="refreshQuoteTarifas()" title="Aplica las tarifas vigentes a esta cotización (re-cotizar). Cambia los importes."><i>％</i><span class="nl">Refrescar tarifas</span></button>`;
+  $('tabs').innerHTML=main+'<div class="navsep"></div>'+tools+(adm?navItem('config','Configuración'):'');
+  markActiveNav(_curView);
+  const mt=$('mtabs');if(mt)mt.innerHTML=MTABS.map(v=>`<button class="tab" data-t="${v}" onclick="showView('${v}')"><i>${NAV_META[v].ic}</i>${NAV_META[v].m||NAV_META[v].sh}</button>`).join('')+`<button class="mt-more" data-menu="1" onclick="openMoreMenu(event)"><i>⋯</i>Más</button>`;
+  markActiveNav(_curView);try{updateNavBadges();}catch(_){}}
+function markActiveNav(v){const key=ADMIN_VIEWS.includes(v)?'config':v;document.querySelectorAll('.tab[data-t]').forEach(t=>t.classList.toggle('active',t.dataset.t===key));}
+function openMoreMenu(ev){ev.stopPropagation();const adm=tarifasAllowed();const off=authState==='local';const items=['sa','comercial','bitacora'];
+  $('moreMenu').innerHTML='<div class="mh">SECCIONES</div>'+items.map(v=>`<button onclick="closeMenus();showView('${v}')">${NAV_META[v].ic} ${esc(v==='sa'?'Calculadora Serv. Admin':v==='comercial'?'Condiciones comerciales':'Bitácora')}</button>`).join('')
+   +'<div class="mh">HERRAMIENTAS</div><button data-reqonline="1" '+(off?'disabled':'')+' onclick="closeMenus();syncCatalog()">⟳ Sincronizar catálogo</button><button onclick="closeMenus();refreshQuoteTarifas()">％ Refrescar tarifas</button>'
+   +(adm?'<button onclick="closeMenus();showView(\'config\')">⛭ Configuración</button>':'');
   openMenu('moreMenu',ev.currentTarget);}
 function toggleNavMini(force){const on=(force===undefined)?!document.body.classList.contains('navmini'):!!force;document.body.classList.toggle('navmini',on);try{localStorage.setItem('sip_navmini',on?'1':'0');}catch(_){}const b=$('navMiniBtn');if(b)b.title=on?'Expandir el menú':'Contraer el menú';}
 try{const _nm=localStorage.getItem('sip_navmini');if(_nm==='1'||(_nm===null&&window.innerWidth<1300&&window.innerWidth>760))document.addEventListener('DOMContentLoaded',()=>toggleNavMini(true));}catch(_){}
@@ -3585,17 +3589,12 @@ function updateNavBadges(){if(!S)return;const cnt=a=>(a||[]).filter(r=>r&&!r.sep
     ingenieria:cnt(S.ing.prop&&S.ing.prop.rows)||'',sa:cnt(S.sa.cotiz&&S.sa.cotiz.rows)||'',
     materiales:(cnt(S.mat.rows)+cnt(S.con.rows))||'',comercial:cnt(S.comercial&&S.comercial.comisiones)||''};
   document.querySelectorAll('[data-bd]').forEach(e=>{const v=b[e.dataset.bd];e.textContent=v===undefined?'':v;e.classList.toggle('ok',v==='✓');e.style.display=v?'':'none';});}
-/* Barra de totales (siempre visible): total con IVA por moneda + margen */
-function renderTotbar(){const el=$('totbar');if(!el||!LAST||!LAST.total)return;let Q;try{Q=quoteTotalsByCur(LAST);}catch(_){return;}
-  const T=LAST.total.byCur||{};
-  const tots=Q.curs.map(c=>`<span class="tb-tot"><small>${c}</small><b>${n2((Q.byCur[c]||0)*1.16)}</b></span>`).join('');
-  const mg=Q.curs.filter(c=>T[c]&&T[c].price).map(c=>{const m=(T[c].marginNet!=null?T[c].marginNet:T[c].margin)||0;return `<span class="tb-mg${m<0.15?' low':''}" title="Margen neto ${c}">${Q.curs.length>1?c+' ':''}${(m*100).toFixed(1)}%</span>`;}).join('');
-  el.innerHTML=`<span class="tb-lab">Total cotización <em>(con IVA 16%)</em></span>${tots}<span class="sp"></span>${mg?'<span class="tb-lab">Margen</span>'+mg:''}<button class="btn sec tb-go" onclick="showView('resumen')">Ver resumen</button>`;}
 /* ============================ USUARIO + CONTROL DE VERSIONES (solo propietario) ============================ */
-const APP_BUILD='2026.12.09-F2';
-const APP_BUILT_AT='2026-12-09 22:00';
+const APP_BUILD='2026.12.09-F2.1';
+const APP_BUILT_AT='2026-12-09 23:30';
 const VERSION_OWNERS=['fernando.fernandez@sipnology.com.mx'];
 const CHANGELOG=[
+  {v:'2026.12.09-F2.1',f:'09-dic-2026',t:'Configuración con tarjetas (tarifario, plantillas de condiciones y de correo, repositorio) solo para administradores; Bitácora como página; menú más limpio (sin barra de totales, calculadora, Importar ni Restablecer).'},
   {v:'2026.12.09-F2',f:'09-dic-2026',t:'Fase 2: nuevo diseño (menú lateral, barra superior con Archivo/Importar/Exportar/Guardar, barra de totales, navegación inferior en celular) y panel de versiones.'},
   {v:'2026.12.09-SEL',f:'09-dic-2026',t:'Permiso de SharePoint restringido al sitio Cotizador (Sites.Selected).'},
   {v:'2026.12.09-F1',f:'09-dic-2026',t:'Fase 1: carga 2× más rápida, CSP, librerías actualizadas, guardado único con borrador automático, control de concurrencia, versión congelada al enviar y PDF en SharePoint.'},
@@ -3630,7 +3629,7 @@ function renderUserBadge(){const el=$('userBox');if(!el)return;
 const TARIFAS_ALLOWED=['leonardo.montes@sipnology.com.mx','fernando.fernandez@sipnology.com.mx'];
 function currentUserEmails(){try{const acc=(typeof _msalApp!=='undefined'&&_msalApp)?_msalApp.getAllAccounts()[0]:null;if(!acc)return [];const c=acc.idTokenClaims||{};return [acc.username,c.preferred_username,c.email,c.upn].filter(Boolean).map(s=>String(s).trim().toLowerCase());}catch(_){return [];}}
 function tarifasAllowed(){const e=currentUserEmails();return TARIFAS_ALLOWED.some(a=>e.indexOf(a)!==-1);}
-function showView(v){if(v==='tarifas'&&!tarifasAllowed()){alert('Acceso restringido: la pestaña "Tarifas" solo está disponible para usuarios autorizados, con su cuenta de Microsoft 365 de la organización.');return;}document.querySelectorAll('.view').forEach(s=>s.classList.toggle('active',s.dataset.view===v));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.t===v));flushRecompute();_curView=v;if(_dirty.has(v))renderView(v);else requestAnimationFrame(()=>growAll(viewRoot(v)));try{closeMenus();window.scrollTo({top:0});}catch(_){}}
+function showView(v){if(ADMIN_VIEWS.includes(v)&&!tarifasAllowed()){alert('Acceso restringido: esta sección solo está disponible para administradores.');return;}document.querySelectorAll('.view').forEach(s=>s.classList.toggle('active',s.dataset.view===v));markActiveNav(v);if(v==='cfgcond'||v==='cfgmail')fillPlantillasForm();flushRecompute();_curView=v;if(_dirty.has(v))renderView(v);else requestAnimationFrame(()=>growAll(viewRoot(v)));try{closeMenus();window.scrollTo({top:0});}catch(_){}}
 
 /* ============================ CANDADO DE INICIO DE SESIÓN (M365) ============================ */
 let authState='locked', _sessTimer=null;
@@ -3643,7 +3642,7 @@ function unlockApp(mode){
   const g=$('authGate'); if(g)g.style.display='none';
   if(mode==='local'){
     document.querySelectorAll('[data-reqonline]').forEach(b=>{b.disabled=true;b.style.opacity='.4';b.style.cursor='not-allowed';b.title='No disponible en modo local (sin conexión / sin iniciar sesión)';});
-  }else if(mode==='full'){ startSessionTimer(); try{renderUserBadge();}catch(e){} try{setTimeout(()=>{if(isVersionOwner())checkPublished().then(b=>{if(b&&b!==APP_BUILD)toast('⚠ Hay otra versión publicada ('+b+'). Recarga con ⌘⇧R.','err');});},4000);}catch(e){} try{catalogPullSilent();}catch(e){} try{loadCentralLog();}catch(e){} try{pullTarifasSilent();}catch(e){} try{clearInterval(_tarTimer);_tarTimer=setInterval(pullTarifasSilent,5*60*1000);}catch(e){} try{fetchLiveFX();}catch(e){} try{autoOpenFromLink();}catch(e){} }
+  }else if(mode==='full'){ startSessionTimer(); try{renderUserBadge();}catch(e){} try{setTimeout(()=>{if(isVersionOwner())checkPublished().then(b=>{if(b&&b!==APP_BUILD)toast('⚠ Hay otra versión publicada ('+b+'). Recarga con ⌘⇧R.','err');});},4000);}catch(e){} try{catalogPullSilent();}catch(e){} try{loadCentralLog();}catch(e){} try{pullTarifasSilent();}catch(e){} try{pullPlantillasSilent();}catch(e){} try{clearInterval(_tarTimer);_tarTimer=setInterval(pullTarifasSilent,5*60*1000);}catch(e){} try{fetchLiveFX();}catch(e){} try{autoOpenFromLink();}catch(e){} }
 }
 function relock(){
   clearInterval(_sessTimer); authState='locked';
@@ -3685,7 +3684,6 @@ function init(){
   try{const _lm='<img src="'+LOGO_MARK+'" alt="Sipnology">';if($('hlogo'))$('hlogo').innerHTML=_lm;if($('mlogo'))$('mlogo').innerHTML=_lm;if($('authLogo'))$('authLogo').innerHTML=_lm;}catch(e){}
   loadCatalog();fillDirectories();loadBase();applyQuoteTarifas();pushToInputs();bindHeaderInputs();renderTarifas();
   $('overlay').addEventListener('click',e=>{if(e.target.id==='overlay'&&!_modalNoDismiss)closeModal();});
-  fcInitDrag();
   recompute();
   catalogPullSilent();
   try{fetchLiveFX();}catch(e){}
