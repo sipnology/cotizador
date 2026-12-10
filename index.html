@@ -3180,7 +3180,9 @@ const GRAPH_KEY='sip_graph_cfg';
 const APP_PUBLIC_URL='https://sipnology.github.io/cotizador/';  // usado en el enlace "Abrir Configuración" del correo
 const DEFAULT_GRAPH_CFG={clientId:'301142e3-19ee-4d69-9dd9-8e15e564d922',tenantId:'7e4245e5-225d-4ad0-9cf3-276fcc694c15',host:'sipnologysacv.sharepoint.com',sitePath:'/sites/Cotizador',library:'Cotizaciones',siteScope:'Sites.ReadWrite.All'};
 /* Permiso de SharePoint solicitado. Cuando TI otorgue acceso con Sites.Selected (ver GUIA_Entra_SharePoint), cambiar a 'Sites.Selected'. */
-function siteScope(){const c=getGraphCfg();return (c&&c.siteScope)||DEFAULT_GRAPH_CFG.siteScope||'Sites.ReadWrite.All';}
+/* Prueba controlada: abrir la app con ?scope=selected activa Sites.Selected solo en ESTE navegador (?scope=all lo regresa). */
+try{const _sp=new URLSearchParams(location.search).get('scope');if(_sp==='selected')localStorage.setItem('sip_site_scope','Sites.Selected');else if(_sp==='all')localStorage.removeItem('sip_site_scope');}catch(_){}
+function siteScope(){try{const ls=localStorage.getItem('sip_site_scope');if(ls)return ls;}catch(_){}const c=getGraphCfg();return (c&&c.siteScope)||DEFAULT_GRAPH_CFG.siteScope||'Sites.ReadWrite.All';}
 let _msalApp=null,_msalInitP=null,_msalRedirectResult=null,_msalRedirectErr=null;
 /* Celulares/tabletas: el inicio de sesión por ventana emergente no es confiable (iOS la abre como pestaña nueva
    y la respuesta se pierde: "hash_empty_error"). Ahí se usa redirección completa de página. */
