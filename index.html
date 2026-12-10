@@ -3531,8 +3531,8 @@ function resetBase(){if(confirm('¿Restablecer a un proyecto en blanco? Se borra
 /* ============================ PLANTILLAS (condiciones comerciales + correo) — Sistema/_plantillas_sipnology.json ============================ */
 const PLT_FILE='_plantillas_sipnology.json';
 const DEFAULT_MAIL={asunto:'Cotización {cliente} - {oportunidad} ({version})',cuerpo:'Hola,\n\nAdjunto la cotización "{oportunidad}" para {cliente}, junto con su archivo de configuración.\n\nQuedo atento a cualquier comentario.\n\nSaludos.'};
-function pltCond(){return (_PLT&&typeof _PLT.condiciones==='string'&&_PLT.condiciones.trim())?_PLT.condiciones:DEFAULT_CONDICIONES;}
-function pltValidez(){return (_PLT&&_PLT.validez!=null&&_PLT.validez!=='')?num(_PLT.validez):15;}
+function pltCond(){try{return (_PLT&&typeof _PLT.condiciones==='string'&&_PLT.condiciones.trim())?_PLT.condiciones:DEFAULT_CONDICIONES;}catch(_){return DEFAULT_CONDICIONES;}}
+function pltValidez(){try{if(_PLT&&_PLT.validez!=null&&_PLT.validez!==''){const v=Number(String(_PLT.validez).replace(/[^0-9.\-]/g,''));if(isFinite(v))return v;}}catch(_){}return 15;}   // sin num(): se ejecuta antes de que exista
 function pltMail(){const m=(_PLT&&_PLT.correo)||{};return {asunto:m.asunto||DEFAULT_MAIL.asunto,cuerpo:m.cuerpo||DEFAULT_MAIL.cuerpo};}
 function setPLT(v){_PLT=v||null;try{localStorage.setItem('sip_plantillas',JSON.stringify(_PLT));}catch(_){}}
 async function pullPlantillasSilent(){_busySilent++;try{if(!repoReady())return;const t=await graphTokenSilent();if(!t)return;const H={Authorization:'Bearer '+t};
@@ -3595,10 +3595,11 @@ function updateNavBadges(){if(!S)return;const cnt=a=>(a||[]).filter(r=>r&&!r.sep
     materiales:(cnt(S.mat.rows)+cnt(S.con.rows))||'',comercial:cnt(S.comercial&&S.comercial.comisiones)||''};
   document.querySelectorAll('[data-bd]').forEach(e=>{const v=b[e.dataset.bd];e.textContent=v===undefined?'':v;e.classList.toggle('ok',v==='✓');e.style.display=v?'':'none';});}
 /* ============================ USUARIO + CONTROL DE VERSIONES (solo propietario) ============================ */
-const APP_BUILD='2026.12.09-F2.2';
+const APP_BUILD='2026.12.09-F2.3';
 const APP_BUILT_AT='2026-12-09 23:30';
 const VERSION_OWNERS=['fernando.fernandez@sipnology.com.mx'];
 const CHANGELOG=[
+  {v:'2026.12.09-F2.3',f:'09-dic-2026',t:'Corrección: la app se quedaba en «Verificando sesión…» cuando ya había plantillas guardadas en el navegador.'},
   {v:'2026.12.09-F2.2',f:'09-dic-2026',t:'Configuración con pestañas tipo folder (Tarifario, Condiciones, Correo, Repositorio) y logo/nombre más grandes en el menú.'},
   {v:'2026.12.09-F2.1',f:'09-dic-2026',t:'Configuración con tarjetas (tarifario, plantillas de condiciones y de correo, repositorio) solo para administradores; Bitácora como página; menú más limpio (sin barra de totales, calculadora, Importar ni Restablecer).'},
   {v:'2026.12.09-F2',f:'09-dic-2026',t:'Fase 2: nuevo diseño (menú lateral, barra superior con Archivo/Importar/Exportar/Guardar, barra de totales, navegación inferior en celular) y panel de versiones.'},
