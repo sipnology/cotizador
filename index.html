@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://graph.microsoft.com https://login.microsoftonline.com https://login.microsoft.com https://*.sharepoint.com https://*.svc.ms https://open.er-api.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; frame-src https://login.microsoftonline.com https://login.microsoft.com; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://sipnology.github.io https://graph.microsoft.com https://login.microsoftonline.com https://login.microsoft.com https://*.sharepoint.com https://*.svc.ms https://open.er-api.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; frame-src https://login.microsoftonline.com https://login.microsoft.com; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>try{if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){document.querySelector('meta[name=viewport]').setAttribute('content','width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover');}}catch(e){}</script>
 <title>Cotizador · Sipnology</title>
@@ -38,10 +38,10 @@ header .sub{color:var(--mut);font-size:11px}
 .stchip{font-size:11px;font-weight:800;padding:2px 10px;border-radius:999px;cursor:pointer;letter-spacing:.3px}
 .st-borrador{background:#334155;color:#e2e8f0}.st-enviada{background:#1d4ed8;color:#fff}.st-ganada{background:#15803d;color:#fff}.st-perdida{background:#7f1d1d;color:#fecaca}
 .svstat{color:var(--mut)}.svstat.dirty{color:var(--warn);font-weight:700}.svstat.ok{color:#4ade80}
-.notice{display:none;margin:0 0 12px;padding:10px 14px;border-radius:10px;font-size:12.5px;align-items:center;gap:10px;flex-wrap:wrap;line-height:1.45}
-.notice.on{display:flex}.notice .sp{flex:1}.notice .btn{padding:6px 14px;font-size:12px}
-.notice.lock{background:#13213f;border:1px solid #3b82f6;color:#cbd5e1}
-.notice.draft{background:#2a1f0e;border:1px solid var(--warn);color:#fde68a}
+.abanner{display:none;margin:0 0 12px;padding:10px 14px;border-radius:10px;font-size:12.5px;align-items:center;gap:10px;flex-wrap:wrap;line-height:1.45}
+.abanner.on{display:flex}.abanner .sp{flex:1}.abanner .btn{padding:6px 14px;font-size:12px}
+.abanner.lock{background:#13213f;border:1px solid #3b82f6;color:#cbd5e1}
+.abanner.draft{background:#2a1f0e;border:1px solid var(--warn);color:#fde68a}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(16px);background:#0b1220;border:1px solid var(--line);color:var(--ink);padding:11px 18px;border-radius:10px;font-size:13px;box-shadow:0 10px 30px rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:120;max-width:92vw}
 #toast.on{opacity:1;transform:translateX(-50%)}#toast.ok{border-color:#22c55e}#toast.err{border-color:var(--bad)}
 @media (max-width:760px){#saveState{flex-basis:100%;flex-wrap:wrap}}
@@ -228,6 +228,109 @@ select.cursel{width:auto;min-width:62px;padding:3px 4px;font-size:12px;font-weig
   .kpis{grid-template-columns:1fr!important}
   .kpi .val{font-size:15px}
 }
+/* ============================ FASE 2 · NUEVO DISEÑO (naranja y logo Sipnology) ============================ */
+:root{--bg:#0b1220;--panel:#111a2e;--card:#111a2e;--line:#233150;--ink:#e6ecf7;--mut:#8b9bb8;--acc:#E8632A;--chip:#16213a;--or:#E8632A;--or2:#ff7a3d;--side:#0e1628}
+body{font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+#shell{display:grid;grid-template-columns:216px minmax(0,1fr);min-height:100vh}
+#sidenav{position:sticky;top:0;height:100vh;overflow-y:auto;background:var(--side);border-right:1px solid var(--line);padding:14px 10px;display:flex;flex-direction:column;gap:2px;z-index:25}
+#sidenav .brand{display:flex;align-items:center;gap:9px;padding:2px 6px 16px}
+#sidenav .brand b{color:var(--or);font-size:15px;font-weight:800;letter-spacing:.7px;display:block;line-height:1.15}
+#sidenav .brand small{display:block;color:var(--mut);font-size:9.5px;font-weight:800;letter-spacing:1.6px}
+#hlogo img{height:30px}
+.navlist{display:flex;flex-direction:column;gap:2px}
+.navlist .tab{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;color:var(--mut);font-weight:600;font-size:13px;margin:0;background:transparent;cursor:pointer;user-select:none}
+.navlist .tab i{font-style:normal;width:18px;text-align:center;flex:0 0 auto}
+.navlist .tab .nl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.navlist .tab:hover{background:#15203a;color:var(--ink)}
+.navlist .tab.active{background:rgba(232,99,42,.15);color:#fff;box-shadow:inset 3px 0 0 var(--or);padding-bottom:9px;margin-bottom:0}
+.navlist .bd{margin-left:auto;background:#22314f;color:#cbd5e1;font-size:10px;padding:1px 7px;border-radius:9px;font-weight:700;flex:0 0 auto}
+.navlist .bd.ok{background:rgba(34,197,94,.15);color:#4ade80}
+.navsep{height:1px;background:var(--line);margin:8px 6px}
+.navtools{display:flex;flex-direction:column;gap:2px;margin-top:auto}
+.navtool{display:flex;align-items:center;gap:10px;background:none;border:none;color:var(--mut);padding:8px 10px;border-radius:9px;font-size:12px;font-weight:600;cursor:pointer;text-align:left;font-family:inherit}
+.navtool i{font-style:normal;width:18px;text-align:center}
+.navtool:hover{background:#15203a;color:var(--ink)}.navtool:disabled{opacity:.4;cursor:not-allowed}
+#mainCol{display:flex;flex-direction:column;min-width:0}
+#topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:10px 18px;background:rgba(17,26,46,.97);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);flex-wrap:nowrap}
+#topbar .tt{display:flex;align-items:center;gap:10px;min-width:0;flex:1 1 auto}
+#mlogo{display:none}
+#hquote_sep{display:none!important}
+#hquote{color:var(--ink)!important;font-size:14.5px!important;font-weight:700!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+#topbar .acts{display:flex;gap:8px;align-items:center;flex:0 0 auto}
+.btn.tb{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:9px;font-size:12.5px;white-space:nowrap}
+.btn.tb .ic{font-size:13px;line-height:1}
+.splitbtn .btn.tb{border-top-right-radius:0;border-bottom-right-radius:0}
+.splitbtn .caret{background:var(--acc);color:#fff;border:none;border-left:1px solid rgba(255,255,255,.28);border-radius:0 9px 9px 0;padding:0 9px;font-weight:800;cursor:pointer}
+.userbox{margin-left:0;flex:0 0 auto}
+.ubtn{display:flex;align-items:center;gap:7px;background:none;border:1px solid transparent;border-radius:999px;padding:3px 9px 3px 3px;color:var(--ink);cursor:pointer;font-weight:600;font-size:12.5px;font-family:inherit}
+.ubtn:hover{border-color:var(--line);background:#15203a}
+.ubtn .cv{color:var(--mut);font-size:10px}
+.av{position:relative;width:30px;height:30px;border-radius:50%;background:#2b3a5c;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:11px;color:#fff;flex:0 0 auto}
+.av.lg{width:40px;height:40px;font-size:13px;background:var(--or)}
+.av .dot{position:absolute;top:-1px;right:-1px;width:10px;height:10px;border-radius:50%;background:var(--warn);border:2px solid var(--panel)}
+#userMenu{min-width:310px;max-width:350px}
+.uhead{display:flex;gap:10px;align-items:center;padding:8px 8px 10px}.uhead b{display:block;font-size:13px}.uhead small{color:var(--mut);font-size:11.5px}
+.menu .mh{color:var(--mut);font-size:10px;font-weight:800;letter-spacing:.8px;padding:9px 10px 3px}
+.vrow{display:flex;justify-content:space-between;gap:10px;padding:5px 10px;font-size:12px}.vrow span{color:var(--mut)}.vrow b{font-variant-numeric:tabular-nums}
+.vrow.vs{font-weight:700;justify-content:flex-start}.vrow.ok{color:#4ade80}.vrow.warn{color:var(--warn)}.vrow.mut{color:var(--mut)}
+.clog{max-height:200px;overflow:auto;padding:0 4px 6px}.clog div{padding:6px 8px;border-radius:7px;font-size:11.5px}.clog div.cur{background:rgba(232,99,42,.12)}.clog small{color:var(--mut)}.clog p{margin:3px 0 0;color:#cbd5e1;line-height:1.4}
+.wrap{max-width:1560px;width:100%;margin:0 auto;padding:16px 20px 22px;flex:1}
+.card{background:var(--panel);border-radius:14px}
+.card.wide{width:auto;max-width:none;left:auto;transform:none}
+.card h2{font-size:14.5px}
+.card h3{color:var(--or2)}
+.kpi{background:#0c1426;border-radius:12px;padding:11px 13px}
+.kpi .lab{font-weight:800;letter-spacing:.6px;font-size:10px}
+.kpi.acc .val{color:#ffb38a}
+input,select,textarea,.inpwrap,.field-box{background:#0c1426}
+th{background:#0f182c}
+tr.tasktitle td{background:#152140}
+.btn{border-radius:9px}
+.btn.sec{background:var(--chip)}
+.btn.sec:hover,.mini:hover{border-color:#34466e}
+.fxbar{background:var(--panel);border-radius:12px}
+#totbar{position:sticky;bottom:0;z-index:15;display:flex;align-items:center;gap:16px;padding:9px 20px;background:rgba(14,22,40,.97);backdrop-filter:blur(6px);border-top:1px solid var(--line);flex-wrap:wrap}
+#totbar:empty{display:none}
+.tb-lab{color:var(--mut);font-size:12px}.tb-lab em{font-style:normal;opacity:.75;font-size:11px}
+.tb-tot{display:inline-flex;align-items:baseline;gap:6px}.tb-tot small{color:var(--mut);font-weight:800;font-size:11px}.tb-tot b{font-size:15.5px;font-variant-numeric:tabular-nums}
+.tb-mg{font-weight:800;color:#4ade80;font-variant-numeric:tabular-nums}.tb-mg.low{color:var(--warn)}
+#totbar .sp{flex:1}.tb-go{padding:6px 12px}
+#mtabs{display:none}
+#toast{bottom:70px}
+
+/* Menú lateral compacto (solo iconos) para ganar espacio en tablas anchas */
+body.navmini #shell{grid-template-columns:62px minmax(0,1fr)}
+body.navmini #sidenav{padding:14px 8px}
+body.navmini #sidenav .brand>div,body.navmini .navlist .nl,body.navmini .navlist .bd,body.navmini .navtool .nl{display:none}
+body.navmini #sidenav .brand{justify-content:center;padding:2px 0 16px}
+body.navmini .navlist .tab,body.navmini .navtool{justify-content:center;padding:10px 0}
+body.navmini .navlist .tab i,body.navmini .navtool i{width:auto;font-size:15px}
+body.navmini #navMiniBtn i{transform:scaleX(-1)}
+@media (max-width:1100px){#topbar .acts .tb:not(#btnGuardar) .lb{display:none}}
+@media (max-width:760px){
+  #shell{grid-template-columns:1fr}
+  #sidenav{display:none}
+  #mainCol{padding-bottom:calc(56px + env(safe-area-inset-bottom))}
+  #topbar{padding:8px 10px;gap:8px;flex-wrap:wrap}
+  #mlogo{display:inline-flex}#mlogo img{height:22px;width:auto;display:block}
+  #topbar .tt{flex:1 1 100%;flex-wrap:wrap;gap:6px 8px}
+  #hquote{flex:1 1 0;font-size:13px!important;white-space:nowrap!important}
+  #saveState{flex-basis:100%;font-size:12px!important}
+  #topbar .acts{flex:1 1 auto;gap:6px}
+  #topbar .acts .tb .lb{display:none}#btnGuardar .lb{display:inline!important}
+  .btn.tb{padding:9px 12px}
+  .userbox{width:auto!important;margin-left:auto}
+  .ubtn .un,.ubtn .rolechip,.ubtn .cv{display:none}
+  #mtabs{display:grid;grid-template-columns:repeat(6,1fr);position:fixed;left:0;right:0;bottom:0;z-index:30;background:#0e1628;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+  #mtabs button,#mtabs .tab{background:none!important;border:none;color:var(--mut);font-size:9.5px;padding:7px 2px 6px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:600;margin:0;border-radius:0;font-family:inherit}
+  #mtabs i{font-style:normal;font-size:16px;line-height:1.1}
+  #mtabs .tab.active{color:var(--or2)}
+  #totbar{bottom:calc(52px + env(safe-area-inset-bottom));padding:7px 10px;gap:6px 12px}
+  .tb-go,.tb-lab em{display:none}
+  .tb-tot b{font-size:14px}
+  .wrap{padding:10px}
+  #toast{bottom:130px}
+}
 </style>
 </head>
 <body>
@@ -241,20 +344,65 @@ select.cursel{width:auto;min-width:62px;padding:3px 4px;font-size:12px;font-weig
     <div style="color:#64748b;font-size:12px;margin-top:16px">Clientes externos: usen el correo con el que fueron invitados.</div>
   </div>
 </div>
-<header>
-  <div style="display:flex;align-items:center;gap:11px">
-    <span id="hlogo" style="display:inline-flex;align-items:center"></span>
-    <span style="color:#E8632A;font-size:20px;font-weight:800;letter-spacing:.5px">SIPNOLOGY</span>
-    <span style="width:2px;height:22px;background:#3a4a68;border-radius:1px;display:inline-block"></span>
-    <span style="color:#E8632A;font-size:18px;font-weight:800;letter-spacing:.5px">COTIZADOR</span>
-    <span id="hquote_sep" style="width:2px;height:22px;background:#3a4a68;border-radius:1px;display:none"></span>
-    <span id="hquote" style="color:#93a0bd;font-size:14px;font-weight:600;white-space:nowrap"></span>
+<div id="shell">
+<aside id="sidenav" aria-label="Navegación principal">
+  <div class="brand"><span id="hlogo"></span><div><b>SIPNOLOGY</b><small>COTIZADOR</small></div></div>
+  <nav id="tabs" class="navlist"></nav>
+  <div class="navtools">
+    <button class="navtool" data-reqonline="1" onclick="syncCatalog()" title="Sincroniza oficinas, clientes, preventa y ejecutivos con el catálogo central"><i>⟳</i><span class="nl">Sincronizar catálogo</span></button>
+    <button class="navtool" onclick="refreshQuoteTarifas()" title="Aplica las tarifas vigentes a esta cotización (re-cotizar). Cambia los importes."><i>％</i><span class="nl">Refrescar tarifas</span></button>
+    <button class="navtool" onclick="toggleCalc()"><i>🧮</i><span class="nl">Calculadora</span></button>
+    <button class="navtool" id="navMiniBtn" onclick="toggleNavMini()" title="Contraer / expandir el menú"><i>⟨</i><span class="nl">Contraer menú</span></button>
+  </div>
+</aside>
+<div id="mainCol">
+<header id="topbar">
+  <div class="tt">
+    <span id="mlogo"></span>
+    <span id="hquote_sep"></span>
+    <span id="hquote"></span>
     <span id="saveState"></span>
   </div>
+  <div class="acts">
+    <button class="btn sec tb" data-menu="1" onclick="openMenuBtn(event,'fileMenu')" title="Nueva, abrir o restablecer"><span class="ic">📁</span><span class="lb">Archivo ▾</span></button>
+    <button class="btn sec tb" data-menu="1" onclick="openMenuBtn(event,'importMenu')" title="Plantillas y carga masiva"><span class="ic">⤓</span><span class="lb">Importar ▾</span></button>
+    <button class="btn sec tb" data-menu="1" onclick="openMenuBtn(event,'exportMenu')" title="PDF, Excel, .json y envío por correo"><span class="ic">⤒</span><span class="lb">Exportar ▾</span></button>
+    <div class="splitbtn"><button id="btnGuardar" class="btn tb" onclick="guardarAhora()" title="Guardar en SharePoint (⌘S / Ctrl+S)"><span class="ic">💾</span><span class="lb">Guardar</span></button><button class="btn caret" data-menu="1" onclick="toggleSaveMenu(event)" title="Más opciones de guardado" aria-label="Más opciones de guardado">▾</button></div>
+  </div>
   <div id="userBox" class="userbox"></div>
-  <div class="tabs" id="tabs"></div>
 </header>
+<input type="file" id="fileInput" accept=".json" style="display:none" onchange="loadProject(event)">
+<input type="file" id="imp_mat" accept=".xlsx" style="display:none" onchange="importBulk('mat',event)">
+<input type="file" id="imp_con" accept=".xlsx" style="display:none" onchange="importBulk('con',event)">
 
+<div id="fileMenu" class="menu" role="menu">
+  <div class="mh">COTIZACIÓN</div>
+  <button onclick="closeMenus();newProject()">✨ Nueva cotización</button>
+  <button data-reqonline="1" onclick="closeMenus();repoOpen()">☁️ Abrir del repositorio…</button>
+  <button onclick="closeMenus();abrirLocal()">📂 Abrir archivo .json de mi equipo…</button>
+  <div class="sep"></div>
+  <button onclick="closeMenus();resetBase()">↺ Restablecer en blanco</button>
+</div>
+<div id="importMenu" class="menu" role="menu">
+  <div class="mh">MATERIALES</div>
+  <button onclick="closeMenus();downloadTemplate('mat')">⬇️ Descargar plantilla de materiales</button>
+  <button onclick="closeMenus();$('imp_mat').click()">⬆️ Cargar plantilla de materiales…</button>
+  <div class="mh">CONTRATOS</div>
+  <button onclick="closeMenus();downloadTemplate('con')">⬇️ Descargar plantilla de contratos</button>
+  <button onclick="closeMenus();$('imp_con').click()">⬆️ Cargar plantilla de contratos…</button>
+  <div class="mh">PROYECTO</div>
+  <button onclick="closeMenus();abrirLocal()">📂 Abrir configuración (.json)…</button>
+</div>
+<div id="exportMenu" class="menu" role="menu">
+  <div class="mh">EXPORTAR</div>
+  <button onclick="closeMenus();downloadPDF()">📄 PDF para el cliente</button>
+  <button onclick="closeMenus();exportExcel()">📊 Excel con fórmulas</button>
+  <button onclick="descargarJSON()">💾 Configuración (.json)</button>
+  <div class="mh">ENVIAR</div>
+  <button data-reqonline="1" onclick="closeMenus();enviarEjecutivo()">✉️ Por correo…</button>
+</div>
+<div id="userMenu" class="menu" role="menu"></div>
+<div id="moreMenu" class="menu" role="menu"></div>
 <div id="saveMenu" class="menu" role="menu">
   <button onclick="guardarAhora()">💾 Guardar<span class="kbd">⌘S</span></button>
   <button onclick="guardarCambios()">🆕 Guardar como nueva versión…</button>
@@ -265,26 +413,9 @@ select.cursel{width:auto;min-width:62px;padding:3px 4px;font-size:12px;font-weig
 </div>
 <div id="estadoMenu" class="menu" role="menu"></div>
 <div class="wrap">
-  <div id="draftBar" class="notice draft"></div>
-  <div id="frozenBar" class="notice lock"></div>
+  <div id="draftBar" class="abanner draft"></div>
+  <div id="frozenBar" class="abanner lock"></div>
   <div id="fxbar" class="fxbar"></div>
-  <div class="row" style="margin-bottom:12px;flex-wrap:nowrap;gap:8px;overflow-x:auto;justify-content:center">
-    <button class="btn sec vbtn" data-reqonline="1" onclick="syncCatalog()" title="Sincronizar el catálogo (oficinas, clientes, preventa, ejecutivos) con el repositorio central compartido"><span class="bic">🔄</span><span>Catálogo</span></button>
-    <div style="width:1px;height:52px;background:var(--line);flex:0 0 auto;align-self:center;margin:0 6px"></div>
-    <button class="btn sec vbtn" onclick="newProject()"><span class="bic">✨</span><span>Nuevo</span></button>
-    <button class="btn sec vbtn" onclick="abrirLocal()"><span class="bic">📂</span><span>Abrir (local)</span></button>
-    <input type="file" id="fileInput" accept=".json" style="display:none" onchange="loadProject(event)">
-    <button class="btn sec vbtn" data-reqonline="1" onclick="repoOpen()"><span class="bic">☁️</span><span>Abrir del repositorio</span></button>
-    <div class="splitbtn"><button id="btnGuardar" class="btn sec vbtn" onclick="guardarAhora()" title="Guardar en SharePoint (⌘S / Ctrl+S)"><span class="bic">💾</span><span>Guardar</span></button><button class="btn sec caret" data-menu="1" onclick="toggleSaveMenu(event)" title="Más opciones de guardado" aria-label="Más opciones de guardado">▾</button></div>
-    <div style="width:1px;height:52px;background:var(--line);flex:0 0 auto;align-self:center;margin:0 6px"></div>
-    <button class="btn gr vbtn" onclick="exportExcel()"><span class="bic">⬇️</span><span>Descargar Excel</span></button>
-    <button class="btn sec vbtn" onclick="refreshQuoteTarifas()" title="Aplica las tarifas vigentes a esta cotización (para re-cotizar). Cambia los importes."><span class="bic">🔄</span><span>Refrescar tarifas</span></button>
-    <button class="btn vbtn" onclick="resetBase()"><span class="bic">↺</span><span>Restablecer</span></button>
-    <div style="width:1px;height:52px;background:var(--line);flex:0 0 auto;align-self:center;margin:0 6px"></div>
-    <button type="button" class="btn vbtn" onclick="toggleCalc()"><span class="bic">🧮</span><span>Calculadora</span></button>
-    <div style="width:1px;height:52px;background:var(--line);flex:0 0 auto;align-self:center;margin:0 6px"></div>
-  </div>
-
   <!-- ===================== PROYECTO ===================== -->
   <section class="view active" data-view="proyecto">
     <div class="card">
@@ -671,6 +802,10 @@ select.cursel{width:auto;min-width:62px;padding:3px 4px;font-size:12px;font-weig
     </div>
   </section>
 </div>
+<div id="totbar" aria-live="polite"></div>
+</div><!-- /mainCol -->
+</div><!-- /shell -->
+<nav id="mtabs" aria-label="Navegación móvil"></nav>
 
 <!-- MODAL -->
 <div class="overlay" id="overlay"><div class="modal" id="modal"></div></div>
@@ -1286,7 +1421,7 @@ const VIEW_RENDER={ingenieria:()=>renderIng(),sa:()=>renderSA(),materiales:()=>{
 let _curView='proyecto';const _dirty=new Set(Object.keys(VIEW_RENDER));
 function viewRoot(v){return document.querySelector('.view[data-view="'+v+'"]');}
 function renderView(v){const fn=VIEW_RENDER[v];_dirty.delete(v);if(!fn)return;fn();const root=viewRoot(v);rteFill(root);bindRTE(root);bindRowDnD(root);growAll(root);}
-function renderResults(){Object.keys(VIEW_RENDER).forEach(k=>_dirty.add(k));renderView(_curView);try{renderHeaderQuoteTitle();}catch(e){}}
+function renderResults(){Object.keys(VIEW_RENDER).forEach(k=>_dirty.add(k));renderView(_curView);try{renderHeaderQuoteTitle();}catch(e){}try{renderTotbar();updateNavBadges();}catch(e){}}
 function renderAllViews(){Object.keys(VIEW_RENDER).forEach(k=>{const fn=VIEW_RENDER[k];fn();});rteFill();bindRTE();bindRowDnD();growAll();_dirty.clear();}
 function renderComis(){
   const R=LAST;
@@ -3144,17 +3279,8 @@ function renderHistorial(){const b=$('hist_body');if(!b)return;const h=(S&&Array
 const LOG_CAP=200;
 function currentUserName(){try{const acc=(typeof _msalApp!=='undefined'&&_msalApp)?_msalApp.getAllAccounts()[0]:null;return acc?(acc.name||acc.username||'Usuario'):'Usuario';}catch(_){return 'Usuario';}}
 /* Bloque de usuario (encabezado, derecha): nombre + correo + rol. Admin = Leonardo/Fernando; el resto = Usuario. */
-function renderUserBadge(){const el=$('userBox');if(!el)return;
-  const acc=(typeof _msalApp!=='undefined'&&_msalApp)?_msalApp.getAllAccounts()[0]:null;
-  if(!acc){el.innerHTML='';return;}
-  const nombre=acc.name||acc.username||'Usuario', correo=(acc.username||'').toLowerCase(), admin=tarifasAllowed();
-  el.innerHTML=`<div style="text-align:right;line-height:1.25">
-    <div style="color:#e8edf7;font-weight:700;font-size:13px">${esc(nombre)}</div>
-    <div style="color:#93a0bd;font-size:11px">${esc(correo)} <span class="rolechip" style="background:${admin?'#7c3aed':'#475569'}">${admin?'ADMIN':'USUARIO'}</span></div>
-  </div>
-  <button class="btn sec" onclick="logout()" style="font-size:13px;padding:8px 16px" title="Cerrar sesión en el aplicativo">Salir</button>`;}
 /* Cerrar sesión: bloquea el aplicativo y exige volver a iniciar sesión con M365. */
-function logout(){try{setAuthAt(0);}catch(e){}try{clearInterval(_tarTimer);}catch(e){}try{const ub=$('userBox');if(ub)ub.innerHTML='';}catch(e){}try{relock();}catch(e){}const m=$('authMsg');if(m)m.textContent='Sesión cerrada. Inicia sesión con tu cuenta de Microsoft 365 para continuar.';}
+function logout(){try{setAuthAt(0);}catch(e){}try{clearInterval(_tarTimer);}catch(e){}try{const ub=$('userBox');if(ub)ub.innerHTML='';const um=$('userMenu');if(um)um.innerHTML='';}catch(e){}try{relock();}catch(e){}const m=$('authMsg');if(m)m.textContent='Sesión cerrada. Inicia sesión con tu cuenta de Microsoft 365 para continuar.';}
 function logEvent(evento,detalle){try{const d=new Date();const entry={fecha:ymdLocal(d),hora:d.toTimeString().slice(0,8),evento:String(evento||''),detalle:String(detalle||''),usuario:currentUserName()};if(S){if(!Array.isArray(S.bitacora))S.bitacora=[];S.bitacora.unshift(entry);if(S.bitacora.length>LOG_CAP)S.bitacora.length=LOG_CAP;}centralLogPush(entry);}catch(_){}}
 function renderBitacora(){const b=$('log_body');if(!b)return;
   const all=Array.isArray(_bitLog)?_bitLog:[];const size=_bitSize||10;const total=all.length;const pages=Math.max(1,Math.ceil(total/size));
@@ -3436,15 +3562,75 @@ function fcInitDrag(){const el=$('floatCalc'),h=$('fcHead');if(!el||!h)return;le
 function fcSetFromText(t){const s=String(t==null?'':t).replace(/,/g,'').replace(/[^0-9+\-*/().]/g,'').trim();if(!s)return;fcExpr=s;const d=$('fcDisp');if(d)d.value=s;}
 
 /* ============================ TABS ============================ */
+/* ============================ NAVEGACIÓN (Fase 2: barra lateral + barra inferior en celular) ============================ */
 const VIEWS=[['proyecto','Registro Proyecto'],['ingenieria','Calculadora Ingeniería'],['sa','Calculadora Serv. Admin'],['materiales','Materiales y Contratos'],['comercial','Condiciones comerciales'],['resumen','Resumen Financiero'],['cotizacion','Cotización'],['tarifas','Tarifas']];
-function buildTabs(){$('tabs').innerHTML=VIEWS.map(v=>`<div class="tab" data-t="${v[0]}" onclick="showView('${v[0]}')">${v[1]}</div>`).join('')+`<div class="tab" onclick="repoConfig()" title="Configurar repositorio M365" style="cursor:pointer">⚙️ Config</div>`;}
+const NAV_META={proyecto:{ic:'①',sh:'Proyecto'},ingenieria:{ic:'⚙',sh:'Ingeniería'},sa:{ic:'☰',sh:'Serv. Admin'},materiales:{ic:'▦',sh:'Materiales'},comercial:{ic:'§',sh:'Condiciones'},resumen:{ic:'$',sh:'Resumen'},cotizacion:{ic:'▤',sh:'Cotización'},tarifas:{ic:'％',sh:'Tarifas'}};
+const MTABS=['proyecto','ingenieria','materiales','resumen','cotizacion'];
+function navItem(v,label){const m=NAV_META[v]||{ic:'•'};return `<div class="tab${_curView===v?' active':''}" data-t="${v}" role="button" tabindex="0" onclick="showView('${v}')" onkeydown="if(event.key==='Enter')showView('${v}')" title="${esc(label)}"><i>${m.ic}</i><span class="nl">${esc(m.sh||label)}</span><span class="bd" data-bd="${v}"></span></div>`;}
+function buildTabs(){const adm=(typeof tarifasAllowed==='function')&&tarifasAllowed();
+  const main=VIEWS.filter(v=>v[0]!=='tarifas').map(v=>navItem(v[0],v[1])).join('');
+  $('tabs').innerHTML=main+'<div class="navsep"></div>'+(adm?navItem('tarifas','Tarifas'):'')+`<div class="tab" role="button" tabindex="0" onclick="repoConfig()" title="Configurar repositorio M365"><i>⛭</i><span class="nl">Configuración</span></div>`;
+  const mt=$('mtabs');if(mt)mt.innerHTML=MTABS.map(v=>`<button class="tab${_curView===v?' active':''}" data-t="${v}" onclick="showView('${v}')"><i>${NAV_META[v].ic}</i>${NAV_META[v].sh}</button>`).join('')+`<button class="mt-more" data-menu="1" onclick="openMoreMenu(event)"><i>⋯</i>Más</button>`;
+  try{updateNavBadges();}catch(_){}}
+function openMoreMenu(ev){ev.stopPropagation();const adm=tarifasAllowed();const items=VIEWS.filter(v=>!MTABS.includes(v[0])&&(v[0]!=='tarifas'||adm));
+  $('moreMenu').innerHTML='<div class="mh">SECCIONES</div>'+items.map(v=>`<button onclick="closeMenus();showView('${v[0]}')">${NAV_META[v[0]].ic} ${esc(v[1])}</button>`).join('')
+   +'<div class="mh">HERRAMIENTAS</div><button onclick="closeMenus();toggleCalc()">🧮 Calculadora</button><button data-reqonline="1" onclick="closeMenus();syncCatalog()">⟳ Sincronizar catálogo</button><button onclick="closeMenus();refreshQuoteTarifas()">％ Refrescar tarifas</button><button onclick="closeMenus();repoConfig()">⛭ Configuración</button>';
+  openMenu('moreMenu',ev.currentTarget);}
+function toggleNavMini(force){const on=(force===undefined)?!document.body.classList.contains('navmini'):!!force;document.body.classList.toggle('navmini',on);try{localStorage.setItem('sip_navmini',on?'1':'0');}catch(_){}const b=$('navMiniBtn');if(b)b.title=on?'Expandir el menú':'Contraer el menú';}
+try{const _nm=localStorage.getItem('sip_navmini');if(_nm==='1'||(_nm===null&&window.innerWidth<1300&&window.innerWidth>760))document.addEventListener('DOMContentLoaded',()=>toggleNavMini(true));}catch(_){}
+function openMenuBtn(ev,id){ev.stopPropagation();openMenu(id,ev.currentTarget);}
+/* Insignias del menú: cuántas partidas tiene cada sección y ✓ cuando el registro está completo */
+function updateNavBadges(){if(!S)return;const cnt=a=>(a||[]).filter(r=>r&&!r.sep).length;
+  const b={proyecto:(S.proyecto.empresa&&S.proyecto.oportunidad)?'✓':'',
+    ingenieria:cnt(S.ing.prop&&S.ing.prop.rows)||'',sa:cnt(S.sa.cotiz&&S.sa.cotiz.rows)||'',
+    materiales:(cnt(S.mat.rows)+cnt(S.con.rows))||'',comercial:cnt(S.comercial&&S.comercial.comisiones)||''};
+  document.querySelectorAll('[data-bd]').forEach(e=>{const v=b[e.dataset.bd];e.textContent=v===undefined?'':v;e.classList.toggle('ok',v==='✓');e.style.display=v?'':'none';});}
+/* Barra de totales (siempre visible): total con IVA por moneda + margen */
+function renderTotbar(){const el=$('totbar');if(!el||!LAST||!LAST.total)return;let Q;try{Q=quoteTotalsByCur(LAST);}catch(_){return;}
+  const T=LAST.total.byCur||{};
+  const tots=Q.curs.map(c=>`<span class="tb-tot"><small>${c}</small><b>${n2((Q.byCur[c]||0)*1.16)}</b></span>`).join('');
+  const mg=Q.curs.filter(c=>T[c]&&T[c].price).map(c=>{const m=(T[c].marginNet!=null?T[c].marginNet:T[c].margin)||0;return `<span class="tb-mg${m<0.15?' low':''}" title="Margen neto ${c}">${Q.curs.length>1?c+' ':''}${(m*100).toFixed(1)}%</span>`;}).join('');
+  el.innerHTML=`<span class="tb-lab">Total cotización <em>(con IVA 16%)</em></span>${tots}<span class="sp"></span>${mg?'<span class="tb-lab">Margen</span>'+mg:''}<button class="btn sec tb-go" onclick="showView('resumen')">Ver resumen</button>`;}
+/* ============================ USUARIO + CONTROL DE VERSIONES (solo propietario) ============================ */
+const APP_BUILD='2026.12.09-F2';
+const APP_BUILT_AT='2026-12-09 22:00';
+const VERSION_OWNERS=['fernando.fernandez@sipnology.com.mx'];
+const CHANGELOG=[
+  {v:'2026.12.09-F2',f:'09-dic-2026',t:'Fase 2: nuevo diseño (menú lateral, barra superior con Archivo/Importar/Exportar/Guardar, barra de totales, navegación inferior en celular) y panel de versiones.'},
+  {v:'2026.12.09-SEL',f:'09-dic-2026',t:'Permiso de SharePoint restringido al sitio Cotizador (Sites.Selected).'},
+  {v:'2026.12.09-F1',f:'09-dic-2026',t:'Fase 1: carga 2× más rápida, CSP, librerías actualizadas, guardado único con borrador automático, control de concurrencia, versión congelada al enviar y PDF en SharePoint.'},
+  {v:'2026.12.07',f:'07-dic-2026',t:'Versión móvil e inicio de sesión desde celular.'}
+];
+function isVersionOwner(){return currentUserEmails().some(e=>VERSION_OWNERS.indexOf(e)!==-1);}
+let _pubBuild=null,_pubCheckedAt=0,_pubErr='';
+async function checkPublished(){_busySilent++;try{const r=await fetch(APP_PUBLIC_URL+'?v='+Date.now(),{cache:'no-store'});const t=await r.text();const m=t.match(/const APP_BUILD='([^']+)'/);_pubBuild=m?m[1]:'(sin número de versión)';_pubErr='';}catch(e){_pubErr='No se pudo consultar GitHub';}finally{_busySilent--;}_pubCheckedAt=Date.now();renderUserBadge();return _pubBuild;}
+function versionStatus(){if(_pubErr)return {cls:'warn',txt:'⚠ '+_pubErr};if(!_pubBuild)return {cls:'mut',txt:'Sin verificar'};
+  return _pubBuild===APP_BUILD?{cls:'ok',txt:'✓ Coincide con la publicada'}:{cls:'warn',txt:'⚠ Publicada: '+_pubBuild+' — recarga con ⌘⇧R'};}
+function initials(n){return String(n||'?').split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase();}
+function renderUserBadge(){const el=$('userBox');if(!el)return;
+  const acc=(typeof _msalApp!=='undefined'&&_msalApp)?_msalApp.getAllAccounts()[0]:null;
+  if(!acc){el.innerHTML='';buildTabs();return;}
+  const nombre=acc.name||acc.username||'Usuario',correo=(acc.username||'').toLowerCase(),admin=tarifasAllowed(),own=isVersionOwner();
+  const vs=own?versionStatus():null;
+  el.innerHTML=`<button class="ubtn" data-menu="1" onclick="openMenuBtn(event,'userMenu')" title="${esc(nombre)} · ${esc(correo)}"><span class="av">${esc(initials(nombre))}${own&&vs&&vs.cls==='warn'?'<span class="dot"></span>':''}</span><span class="un">${esc(nombre.split(' ')[0])}</span><span class="rolechip" style="background:${admin?'#7c3aed':'#475569'}">${admin?'ADMIN':'USUARIO'}</span><span class="cv">▾</span></button>`;
+  let h=`<div class="uhead"><span class="av lg">${esc(initials(nombre))}</span><div><b>${esc(nombre)}</b><small>${esc(correo)}</small></div></div>`;
+  if(own){h+=`<div class="mh">CONTROL DE VERSIONES</div>
+    <div class="vrow"><span>Cargada en este navegador</span><b>${esc(APP_BUILD)}</b></div>
+    <div class="vrow"><span>Publicada en GitHub</span><b>${esc(_pubBuild||'—')}</b></div>
+    <div class="vrow vs ${vs.cls}">${esc(vs.txt)}${_pubCheckedAt?(' · '+agoTxt(_pubCheckedAt)):''}</div>
+    <button onclick="checkPublished().then(()=>openMenu('userMenu',document.querySelector('#userBox .ubtn')))">🔎 Verificar ahora</button>
+    <button onclick="location.reload()">↻ Recargar la página</button>
+    <div class="mh">HISTORIAL DE CAMBIOS</div>
+    <div class="clog">${CHANGELOG.map(c=>`<div class="${c.v===APP_BUILD?'cur':''}"><b>${esc(c.v)}</b> <small>${esc(c.f)}</small><p>${esc(c.t)}</p></div>`).join('')}</div>`;}
+  h+=`<div class="sep"></div><button onclick="closeMenus();logout()">⎋ Cerrar sesión</button>`;
+  $('userMenu').innerHTML=h;buildTabs();}
 /* Acceso a "Tarifas" restringido por IDENTIDAD O365 (ya no por contraseña compartida).
    Se verifica el correo del usuario autenticado con MSAL en CADA apertura (no se cachea),
    comparando contra la lista blanca. Sin sesión (modo local/sin conexión) queda denegado. */
 const TARIFAS_ALLOWED=['leonardo.montes@sipnology.com.mx','fernando.fernandez@sipnology.com.mx'];
 function currentUserEmails(){try{const acc=(typeof _msalApp!=='undefined'&&_msalApp)?_msalApp.getAllAccounts()[0]:null;if(!acc)return [];const c=acc.idTokenClaims||{};return [acc.username,c.preferred_username,c.email,c.upn].filter(Boolean).map(s=>String(s).trim().toLowerCase());}catch(_){return [];}}
 function tarifasAllowed(){const e=currentUserEmails();return TARIFAS_ALLOWED.some(a=>e.indexOf(a)!==-1);}
-function showView(v){if(v==='tarifas'&&!tarifasAllowed()){alert('Acceso restringido: la pestaña "Tarifas" solo está disponible para usuarios autorizados, con su cuenta de Microsoft 365 de la organización.');return;}document.querySelectorAll('.view').forEach(s=>s.classList.toggle('active',s.dataset.view===v));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.t===v));flushRecompute();_curView=v;if(_dirty.has(v))renderView(v);else requestAnimationFrame(()=>growAll(viewRoot(v)));}
+function showView(v){if(v==='tarifas'&&!tarifasAllowed()){alert('Acceso restringido: la pestaña "Tarifas" solo está disponible para usuarios autorizados, con su cuenta de Microsoft 365 de la organización.');return;}document.querySelectorAll('.view').forEach(s=>s.classList.toggle('active',s.dataset.view===v));document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.t===v));flushRecompute();_curView=v;if(_dirty.has(v))renderView(v);else requestAnimationFrame(()=>growAll(viewRoot(v)));try{closeMenus();window.scrollTo({top:0});}catch(_){}}
 
 /* ============================ CANDADO DE INICIO DE SESIÓN (M365) ============================ */
 let authState='locked', _sessTimer=null;
@@ -3457,7 +3643,7 @@ function unlockApp(mode){
   const g=$('authGate'); if(g)g.style.display='none';
   if(mode==='local'){
     document.querySelectorAll('[data-reqonline]').forEach(b=>{b.disabled=true;b.style.opacity='.4';b.style.cursor='not-allowed';b.title='No disponible en modo local (sin conexión / sin iniciar sesión)';});
-  }else if(mode==='full'){ startSessionTimer(); try{renderUserBadge();}catch(e){} try{catalogPullSilent();}catch(e){} try{loadCentralLog();}catch(e){} try{pullTarifasSilent();}catch(e){} try{clearInterval(_tarTimer);_tarTimer=setInterval(pullTarifasSilent,5*60*1000);}catch(e){} try{fetchLiveFX();}catch(e){} try{autoOpenFromLink();}catch(e){} }
+  }else if(mode==='full'){ startSessionTimer(); try{renderUserBadge();}catch(e){} try{setTimeout(()=>{if(isVersionOwner())checkPublished().then(b=>{if(b&&b!==APP_BUILD)toast('⚠ Hay otra versión publicada ('+b+'). Recarga con ⌘⇧R.','err');});},4000);}catch(e){} try{catalogPullSilent();}catch(e){} try{loadCentralLog();}catch(e){} try{pullTarifasSilent();}catch(e){} try{clearInterval(_tarTimer);_tarTimer=setInterval(pullTarifasSilent,5*60*1000);}catch(e){} try{fetchLiveFX();}catch(e){} try{autoOpenFromLink();}catch(e){} }
 }
 function relock(){
   clearInterval(_sessTimer); authState='locked';
@@ -3496,7 +3682,7 @@ async function initAuthGate(){
 function init(){
   if(isAuthPopupResponse()){document.body.innerHTML='<div style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0f172a;color:#cbd5e1;font:15px -apple-system,Segoe UI,Arial,sans-serif;padding:24px;text-align:center">Completando inicio de sesión… puedes cerrar esta ventana si no se cierra sola.</div>';return;}
   buildTabs();showView('proyecto');
-  try{const _lm='<img src="'+LOGO_MARK+'" alt="Sipnology">';if($('hlogo'))$('hlogo').innerHTML=_lm;if($('authLogo'))$('authLogo').innerHTML=_lm;}catch(e){}
+  try{const _lm='<img src="'+LOGO_MARK+'" alt="Sipnology">';if($('hlogo'))$('hlogo').innerHTML=_lm;if($('mlogo'))$('mlogo').innerHTML=_lm;if($('authLogo'))$('authLogo').innerHTML=_lm;}catch(e){}
   loadCatalog();fillDirectories();loadBase();applyQuoteTarifas();pushToInputs();bindHeaderInputs();renderTarifas();
   $('overlay').addEventListener('click',e=>{if(e.target.id==='overlay'&&!_modalNoDismiss)closeModal();});
   fcInitDrag();
