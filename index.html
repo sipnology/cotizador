@@ -1428,9 +1428,9 @@ function bindRowDnD(root){
 const VIEW_RENDER={ingenieria:()=>renderIng(),sa:()=>renderSA(),materiales:()=>{renderBOMtable('mat');renderBOMtable('con');bindBOM2();},comercial:()=>renderComis(),resumen:()=>renderResumen(),cotizacion:()=>_renderQuote()};
 let _curView='proyecto';const _dirty=new Set(Object.keys(VIEW_RENDER));
 function viewRoot(v){return document.querySelector('.view[data-view="'+v+'"]');}
-function renderView(v){const fn=VIEW_RENDER[v];_dirty.delete(v);if(!fn)return;fn();const root=viewRoot(v);rteFill(root);bindRTE(root);bindRowDnD(root);growAll(root);}
+function renderView(v){const fn=VIEW_RENDER[v];_dirty.delete(v);if(!fn)return;fn();const root=viewRoot(v);bindSepInputs(root);rteFill(root);bindRTE(root);bindRowDnD(root);growAll(root);}
 function renderResults(){Object.keys(VIEW_RENDER).forEach(k=>_dirty.add(k));renderView(_curView);try{renderHeaderQuoteTitle();}catch(e){}try{updateNavBadges();}catch(e){}}
-function renderAllViews(){Object.keys(VIEW_RENDER).forEach(k=>{const fn=VIEW_RENDER[k];fn();});rteFill();bindRTE();bindRowDnD();growAll();_dirty.clear();}
+function renderAllViews(){Object.keys(VIEW_RENDER).forEach(k=>{const fn=VIEW_RENDER[k];fn();});bindSepInputs();rteFill();bindRTE();bindRowDnD();growAll();_dirty.clear();}
 function renderComis(){
   const R=LAST;
   const cb=$('comis_body'); if(!cb)return; cb.innerHTML='';
@@ -1800,6 +1800,8 @@ function convertBOM(tag){const St=tag==='mat'?S.mat:S.con;const tc=num(St.fx);if
   St.moneda=to;const sel=$(tag+'_moneda');if(sel)sel.value=to;recompute();
   logEvent('Convertir moneda',(tag==='mat'?'Materiales':'Contratos')+': '+from+'→'+to+' (TC '+tc.toFixed(2)+')');
   alert('PL unit. convertidos de '+from+' a '+to+' (Tipo de cambio '+tc.toFixed(2)+').');}
+/* Separadores (Materiales, Contratos, Calc. Serv. Admin y Propuesta de soporte): guardan su texto al escribir */
+function bindSepInputs(root){(root||document).querySelectorAll('[data-sep]').forEach(el=>{el.oninput=()=>{const tag=el.dataset.sep,i=+el.dataset.i;const arr=tag==='mat'?S.mat.rows:tag==='con'?S.con.rows:tag==='sacalc'?((S.sa.sacalc&&S.sa.sacalc.rows)||[]):((S.sa.cotiz&&S.sa.cotiz.rows)||[]);if(arr&&arr[i]){arr[i].label=el.value;renderQuote();}};});}
 function bindBOM2(){
   document.querySelectorAll('[data-b2]').forEach(el=>{el.oninput=()=>{
     const tag=el.dataset.b2, i=+el.dataset.i, k=el.dataset.k;
@@ -1815,7 +1817,7 @@ function bindBOM2(){
     el.onfocus=()=>moneyFocus(el);
     el.onblur=()=>moneyBlur(el);
   });
-  document.querySelectorAll('[data-sep]').forEach(el=>{el.oninput=()=>{const tag=el.dataset.sep,i=+el.dataset.i;const arr=tag==='mat'?S.mat.rows:tag==='con'?S.con.rows:tag==='sacalc'?((S.sa.sacalc&&S.sa.sacalc.rows)||[]):((S.sa.cotiz&&S.sa.cotiz.rows)||[]);if(arr[i]){arr[i].label=el.value;renderQuote();}};});
+  bindSepInputs();
   document.querySelectorAll('[data-delb2]').forEach(el=>{el.onclick=()=>{const p=el.dataset.delb2.split('.'),tag=p[0],i=+p[1];const St=tag==='mat'?S.mat:S.con;if(St.rows.length>1)St.rows.splice(i,1);else alert('Debe quedar al menos una fila.');recompute();};});
 }
 function addBOMrow(tag){const St=tag==='mat'?S.mat:S.con;St.rows.push({prov:'',marca:'',item:'',sku:'',desc:'',pl:0,qty:0,disc:0,margin:tag==='mat'?0.15:0.20});recompute();}
@@ -3595,10 +3597,11 @@ function updateNavBadges(){if(!S)return;const cnt=a=>(a||[]).filter(r=>r&&!r.sep
     materiales:(cnt(S.mat.rows)+cnt(S.con.rows))||'',comercial:cnt(S.comercial&&S.comercial.comisiones)||''};
   document.querySelectorAll('[data-bd]').forEach(e=>{const v=b[e.dataset.bd];e.textContent=v===undefined?'':v;e.classList.toggle('ok',v==='✓');e.style.display=v?'':'none';});}
 /* ============================ USUARIO + CONTROL DE VERSIONES (solo propietario) ============================ */
-const APP_BUILD='2026.12.09-F2.3';
+const APP_BUILD='2026.12.11-F2.4';
 const APP_BUILT_AT='2026-12-09 23:30';
 const VERSION_OWNERS=['fernando.fernandez@sipnology.com.mx'];
 const CHANGELOG=[
+  {v:'2026.12.11-F2.4',f:'11-dic-2026',t:'Corrección: el texto de los separadores en Calculadora Serv. Admin y Propuesta de soporte se borraba al teclear en otra celda y no salía en el PDF.'},
   {v:'2026.12.09-F2.3',f:'09-dic-2026',t:'Corrección: la app se quedaba en «Verificando sesión…» cuando ya había plantillas guardadas en el navegador.'},
   {v:'2026.12.09-F2.2',f:'09-dic-2026',t:'Configuración con pestañas tipo folder (Tarifario, Condiciones, Correo, Repositorio) y logo/nombre más grandes en el menú.'},
   {v:'2026.12.09-F2.1',f:'09-dic-2026',t:'Configuración con tarjetas (tarifario, plantillas de condiciones y de correo, repositorio) solo para administradores; Bitácora como página; menú más limpio (sin barra de totales, calculadora, Importar ni Restablecer).'},
