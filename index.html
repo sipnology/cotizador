@@ -2583,12 +2583,15 @@ function parseCCW(ws,cellText){
     const line=g(row,'line number'),pn=g(row,'part number');
     if(!line&&!pn)continue;
     if(!line&&/^Initial Term/i.test(pn)){const m=pn.match(/Initial Term\s*-\s*([\d.]+)\s*Months/i);term=m?num(m[1]):0;if(parent)parent.desc+=' — '+ccwTermES(pn);continue;}
-    if(!line){rows.push({sep:true,label:pn});term=0;parent=null;continue;}
+    const gm=line.match(/^Group Name\s*:\s*(.+)$/i);   /* grupos de CCW ("Group Name: …  Subtotal=") */
+    if(gm){rows.push({sep:true,label:gm[1].trim()});term=0;parent=null;continue;}
+    if(!line){if(/^subtotal\s*=?$/i.test(pn))continue;rows.push({sep:true,label:pn});term=0;parent=null;continue;}
     if(!/^\d+(\.\d+)*$/.test(line))continue;
     const pt=num(g(row,'pricing term')),dur=num(g(row,'service duration (months)'));
     if(/^\d+\.0$/.test(line))term=0;                      /* nueva línea principal: termina el plazo anterior */
     const desc=g(row,'description'),qty=num(g(row,'qty')),pl=num(g(row,'unit list price')),disc=num(g(row,'disc(%)'))/100;
-    const mensual=pt>0&&term>0;const meses=mensual?term:(dur>0?dur:'');
+    const mensual=pt>0&&term>0;let meses=mensual?term:(dur>0?dur:'');
+    if(meses===''){const ym=String(pn).match(/-(\d{1,2})\s*(YR|Y)$/i);if(ym&&num(ym[1])<=10&&(/YR/i.test(ym[2])||/year|term|subscr|licen/i.test(desc)))meses=num(ym[1])*12;}   /* p. ej. LIC-ENT-1YR → 12 meses (informativo) */
     const o={item:line,sku:pn,desc,pl,qty,disc,cur:meta.cur,meses,mensual,_ext:num(g(row,'extended net price'))};
     ext+=o._ext;rows.push(o);if(/^\d+\.0$/.test(line))parent=o;}
   meta.total=Math.round(ext*100)/100;
@@ -2632,6 +2635,8 @@ async function importBulk(tag,ev){
     if(!ws){alert('El archivo no tiene hojas.');return;}
     const cellText=v=>{if(v==null)return '';if(typeof v==='object'){if(v.text!=null)return v.text;if(v.result!=null)return v.result;if(v.richText)return v.richText.map(t=>t.text).join('');return '';}return v;};
     const ccw=parseCCW(ws,cellText);if(ccw){await importCCW(tag,ccw);return;}   /* archivo de Cisco tal cual: formato propio */
+    {const h=[];ws.getRow(1).eachCell(c=>h.push(String(cellText(c.value)).toLowerCase()));const hj=h.join('|');
+     if(!(hj.includes('proveedor')&&hj.includes('sku'))){alert('No reconozco el formato del archivo.\n\nSe aceptan: la plantilla de carga masiva del cotizador (encabezados Proveedor, Marca, No. Item, SKU…) o el «Price Estimate» exportado de Cisco (CCW).\n\nNo se cargó nada.');return;}}
     const rows=[];const St0=tag==='mat'?S.mat:S.con;let withDisc=0;
     ws.eachRow((row,rn)=>{
       if(rn===1)return;
@@ -3675,10 +3680,11 @@ function updateNavBadges(){if(!S)return;const cnt=a=>(a||[]).filter(r=>r&&!r.sep
     materiales:(cnt(S.mat.rows)+cnt(S.con.rows))||'',comercial:cnt(S.comercial&&S.comercial.comisiones)||''};
   document.querySelectorAll('[data-bd]').forEach(e=>{const v=b[e.dataset.bd];e.textContent=v===undefined?'':v;e.classList.toggle('ok',v==='✓');e.style.display=v?'':'none';});}
 /* ============================ USUARIO + CONTROL DE VERSIONES (solo propietario) ============================ */
-const APP_BUILD='2026.12.12-F2.5';
+const APP_BUILD='2026.12.12-F2.6';
 const APP_BUILT_AT='2026-12-09 23:30';
 const VERSION_OWNERS=['fernando.fernandez@sipnology.com.mx'];
 const CHANGELOG=[
+  {v:'2026.12.12-F2.6',f:'12-dic-2026',t:'Importación de Cisco: reconoce los grupos «Group Name: … Subtotal=» como separadores y deduce meses de licencias por SKU (p. ej. -1YR = 12).'},
   {v:'2026.12.12-F2.5',f:'12-dic-2026',t:'Importación directa del Price Estimate de Cisco (CCW) en Materiales y Contratos; columna Meses con cobro mensual (×mes) para licencias/suscripciones; columna Meses opcional en PDF.'},
   {v:'2026.12.11-F2.4',f:'11-dic-2026',t:'Corrección: el texto de los separadores en Calculadora Serv. Admin y Propuesta de soporte se borraba al teclear en otra celda y no salía en el PDF.'},
   {v:'2026.12.09-F2.3',f:'09-dic-2026',t:'Corrección: la app se quedaba en «Verificando sesión…» cuando ya había plantillas guardadas en el navegador.'},
