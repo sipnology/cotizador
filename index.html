@@ -308,6 +308,17 @@ body.navmini .navlist .tab i,body.navmini .navtool i{width:auto;font-size:15px}
 body.navmini #navMiniBtn i{transform:scaleX(-1)}
 
 
+
+/* Tipo de partida: franja de color + etiqueta */
+tr.tp-hw>td:first-child{box-shadow:inset 4px 0 0 #5b8def}tr.tp-sop>td:first-child{box-shadow:inset 4px 0 0 #22b38a}tr.tp-lic>td:first-child{box-shadow:inset 4px 0 0 #a77bf3}
+select.tiposel{width:auto;min-width:112px;padding:3px 6px;font-size:11.5px;font-weight:700;border-radius:999px;cursor:pointer}
+select.tiposel.ts-hw{background:rgba(91,141,239,.18);color:#9dbbff;border-color:rgba(91,141,239,.45)}
+select.tiposel.ts-sop{background:rgba(34,179,138,.18);color:#6fe0bd;border-color:rgba(34,179,138,.45)}
+select.tiposel.ts-lic{background:rgba(167,123,243,.2);color:#cdb2ff;border-color:rgba(167,123,243,.5)}
+select.tiposel option{background:#0c1426;color:#e6ecf7}
+.tchip{display:inline-block;border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:700}
+.tc-hw{background:rgba(91,141,239,.18);color:#9dbbff}.tc-sop{background:rgba(34,179,138,.18);color:#6fe0bd}.tc-lic{background:rgba(167,123,243,.2);color:#cdb2ff}
+table.tiposum{margin-top:12px;width:auto;min-width:560px}table.tiposum td,table.tiposum th{padding:6px 10px}table.tiposum tr.tot td{font-weight:800;background:#0f182c}
 /* Configuración: pestañas tipo folder */
 .cfgtitle{font-size:18px;font-weight:800;margin:2px 2px 12px}.cfgtitle small{display:block;color:var(--mut);font-size:11.5px;font-weight:500;margin-top:3px}
 .ftabs{display:flex;gap:4px;align-items:flex-end;overflow-x:auto;scrollbar-width:none;padding:0 6px;position:relative;z-index:1}
@@ -651,7 +662,7 @@ body.navmini .navtools .tab.navtool{justify-content:center;padding:10px 0}
       <div style="overflow-x:auto">
         <table id="mat_table">
           <thead><tr>
-            <th>Proveedor</th><th>Marca</th><th class="fit nw">No. Item</th><th>SKU</th><th>Descripción</th>
+            <th>Proveedor</th><th>Marca</th><th class="fit nw">No. Item</th><th>SKU</th><th>Descripción</th><th class="fit">Tipo</th>
             <th class="fit">Moneda</th><th class="fit nw">PL unit.</th><th class="fit nw">Cant.</th><th class="fit nw" title="Meses del soporte o suscripción. ×mes = el total se multiplica por los meses">Meses</th><th class="fit nw">PL total</th>
             <th class="fit nw">Descuento</th><th class="fit nw">Costo unit.</th><th class="fit nw">Costo subtot.</th>
             <th class="fit nw">Margen</th><th class="fit nw">Precio unit.</th><th class="fit nw">Precio total</th><th class="fit nw">Descuento al cliente</th><th></th>
@@ -668,6 +679,7 @@ body.navmini .navtools .tab.navtool{justify-content:center;padding:10px 0}
         <div class="kpi good"><div class="lab">Precio total</div><div class="val" id="mat_ptot">–</div></div>
         <div class="kpi"><div class="lab">Margen</div><div class="val" id="mat_marg">–</div></div>
       </div>
+      <div id="mat_tipos"></div>
     </div>
 
     <div class="card wide">
@@ -686,7 +698,7 @@ body.navmini .navtools .tab.navtool{justify-content:center;padding:10px 0}
       <div style="overflow-x:auto">
         <table id="con_table">
           <thead><tr>
-            <th>Proveedor</th><th>Marca</th><th class="fit nw">No. Item</th><th>SKU</th><th>Descripción</th>
+            <th>Proveedor</th><th>Marca</th><th class="fit nw">No. Item</th><th>SKU</th><th>Descripción</th><th class="fit">Tipo</th>
             <th class="fit">Moneda</th><th class="fit nw">PL unit.</th><th class="fit nw">Cant.</th><th class="fit nw" title="Meses del soporte o suscripción. ×mes = el total se multiplica por los meses">Meses</th><th class="fit nw">PL total</th>
             <th class="fit nw">Descuento</th><th class="fit nw">Costo unit.</th><th class="fit nw">Costo subtot.</th>
             <th class="fit nw">Margen</th><th class="fit nw">Precio unit.</th><th class="fit nw">Precio total</th><th class="fit nw">Descuento al cliente</th><th></th>
@@ -703,6 +715,7 @@ body.navmini .navtools .tab.navtool{justify-content:center;padding:10px 0}
         <div class="kpi good"><div class="lab">Precio total</div><div class="val" id="con_ptot">–</div></div>
         <div class="kpi"><div class="lab">Margen</div><div class="val" id="con_marg">–</div></div>
       </div>
+      <div id="con_tipos"></div>
     </div>
   </section>
 
@@ -754,6 +767,7 @@ body.navmini .navtools .tab.navtool{justify-content:center;padding:10px 0}
       <div class="row"><h2 style="margin:0">Vista previa de cotización</h2>
         <div class="right row" style="gap:8px;flex-wrap:nowrap">
           <label class="row" style="gap:6px;align-items:center;font-size:12px;color:#cbd5e1;cursor:pointer;margin-right:6px" title="Agrega la columna Meses en Materiales y Contratos de la vista previa y del PDF"><input type="checkbox" id="q_meses" style="width:auto" onchange="if(!S.comercial)S.comercial={};S.comercial.showMeses=this.checked;renderQuote();scheduleDirtyCheck()"> Mostrar columna Meses en el PDF</label>
+          <label class="row" style="gap:6px;align-items:center;font-size:12px;color:#cbd5e1;margin-right:6px" title="Cómo se presentan Hardware, Soporte y Licencias/Suscripciones en Materiales y Contratos">Desglose <select id="q_desglose" style="width:auto;padding:4px 6px" onchange="if(!S.comercial)S.comercial={};S.comercial.desglose=this.value;renderQuote();scheduleDirtyCheck()"><option value="total">Solo total (como hoy)</option><option value="tipos">Total + subtotales por tipo</option><option value="columna">Columna Tipo en cada partida</option></select></label>
           <button class="btn sec" data-reqonline="1" onclick="enviarEjecutivo()">📧 Enviar por correo</button>
           <button class="btn" onclick="downloadPDF()">⬇️ Descargar PDF</button>
         </div>
@@ -1080,6 +1094,9 @@ function bomGroupTotals(rows,calc){const m={};let cur=-1;for(let i=0;i<rows.leng
 function qMixed(bc){return bcCurs(bc,['price']).length>1;}
 function qf(v,cur,mixed){return mixed?money(v,cur||'MXN'):n2(v);}
 function qGroup(g,mixed){if(!g)return n2(0);const cs=bcCurs(g.bc,['price']);if(cs.length>1)return cs.map(c=>money(g.bc[c].price,c)).join(' · ');return mixed?money(g.total,cs[0]||'MXN'):n2(g.total);}
+/* Subtotales por tipo (HW / Soporte / Licencias) para la cotización y el PDF */
+function tipoRows(Rt){const TP=(Rt&&Rt.byTipo)||{};const out=[];TIPOS.forEach(t=>{const bc=TP[t];if(!bc)return;bcCurs(bc,['price']).forEach(c=>{out.push({label:TIPO_LBL[t]+' ('+c+')',val:bc[c].price||0});});});return out;}
+function tipoFootHtml(Rt,span){return tipoRows(Rt).map(t=>`<tr class="tot" style="background:#fdf3ec"><td colspan="${span}" class="l" style="font-weight:600">${esc(t.label)}</td><td class="nw" style="font-weight:600">${n2(t.val)}</td></tr>`).join('');}
 function qTotals(bc,secCur){const cs=bcCurs(bc,['price']);return (cs.length?cs:[NCUR(secCur)]).map(c=>({c,v:(bc&&bc[c]&&bc[c].price)||0}));}
 function qFoot(label,bc,secCur,span){return qTotals(bc,secCur).map(t=>`<tr class="tot"><td colspan="${span}" class="l">${label} (${t.c})</td><td class="nw">${n2(t.v)}</td></tr>`).join('');}
 /* ===== Indicador "Procesando…" (puntos) — aparece SOLO si la operación tarda más de 1 s ===== */
@@ -1329,7 +1346,7 @@ function compute(){
      Precio unit = Costo unit/(1-margen) ; Precio total = Precio unit*Cant ; Margen real = (ΣPrecioTot-ΣCostoSub)/ΣPrecioTot */
   const matN=S.mat.rows.filter(r=>!r.sep&&num(r.qty)>0).length;
   const matPer=(matN>0&&num(S.mat.prorr)>0)?(num(S.mat.prorr)/matN):0;
-  let matCost=0,matPrice=0,matPL=0,matCUnit=0,matPUnit=0; const matBC={};const matSec=CUR_SECS.mat.cur(),matFx=CUR_SECS.mat.fx(); const matCalc=S.mat.rows.map(row=>{
+  let matCost=0,matPrice=0,matPL=0,matCUnit=0,matPUnit=0; const matBC={},matTP={};const matSec=CUR_SECS.mat.cur(),matFx=CUR_SECS.mat.fx(); const matCalc=S.mat.rows.map(row=>{
     if(row.sep)return {sep:true,plTot:0,cUnit:0,cSub:0,pUnit:0,pTot:0,dcli:0};
     const cur=curOf(row,matSec);
     const pl=num(row.pl), qty=num(row.qty), disc=num(row.disc), marg=num(row.margin);
@@ -1337,17 +1354,17 @@ function compute(){
     const plTot=pl*qty*fm; const addU=(qty>0)?cvt(matPer/(qty*fm),matSec,cur,matFx):0; const cUnit=(pl-disc*pl)+addU;   /* prorrateo (en moneda de la sección) llevado a la moneda del renglón */
     const cSub=cUnit*qty*fm, pUnit=marg<1?cUnit/(1-marg):0, pTot=pUnit*qty*fm;
     const dcli=pl>0?(1-(pUnit/pl)):0;
-    bcAdd(matBC,cur,{pl:plTot,cost:cSub,price:pTot,cUnit,pUnit});
+    bcAdd(matBC,cur,{pl:plTot,cost:cSub,price:pTot,cUnit,pUnit});const tipo=bomTipo(row);if(!matTP[tipo])matTP[tipo]={};bcAdd(matTP[tipo],cur,{pl:plTot,cost:cSub,price:pTot});
     const k=v=>cvt(v,cur,matSec,matFx);
     matCost+=k(cSub);matPrice+=k(pTot);matPL+=k(plTot);matCUnit+=k(cUnit);matPUnit+=k(pUnit);
-    return {plTot,cUnit,cSub,pUnit,pTot,dcli,cur,fm};
+    return {plTot,cUnit,cSub,pUnit,pTot,dcli,cur,fm,tipo};
   });
-  R.mat={byCur:matBC,cur:matSec,cost:matCost,price:matPrice,pl:matPL,cUnitSum:matCUnit,pUnitSum:matPUnit,taxLog:0,matCalc,prorr:num(S.mat.prorr),perItem:matPer,marg:matPrice?((matPrice-matCost)/matPrice):0};
+  R.mat={byTipo:matTP,byCur:matBC,cur:matSec,cost:matCost,price:matPrice,pl:matPL,cUnitSum:matCUnit,pUnitSum:matPUnit,taxLog:0,matCalc,prorr:num(S.mat.prorr),perItem:matPer,marg:matPrice?((matPrice-matCost)/matPrice):0};
 
   /* Contratos — SIN tipo de cambio. Descuento y Margen por fila (mismas fórmulas que Materiales) */
   const conN=S.con.rows.filter(r=>!r.sep&&num(r.qty)>0).length;
   const conPer=(conN>0&&num(S.con.prorr)>0)?(num(S.con.prorr)/conN):0;
-  let conCost=0,conPrice=0,conPL=0,conCUnit=0,conPUnit=0; const conBC={};const conSec=CUR_SECS.con.cur(),conFx=CUR_SECS.con.fx(); const conCalc=S.con.rows.map(row=>{
+  let conCost=0,conPrice=0,conPL=0,conCUnit=0,conPUnit=0; const conBC={},conTP={};const conSec=CUR_SECS.con.cur(),conFx=CUR_SECS.con.fx(); const conCalc=S.con.rows.map(row=>{
     if(row.sep)return {sep:true,plTot:0,cUnit:0,cSub:0,pUnit:0,pTot:0,dcli:0};
     const cur=curOf(row,conSec);
     const pl=num(row.pl), qty=num(row.qty), disc=num(row.disc), marg=num(row.margin);
@@ -1355,12 +1372,12 @@ function compute(){
     const plTot=pl*qty*fm; const addU=(qty>0)?cvt(conPer/(qty*fm),conSec,cur,conFx):0; const cUnit=(pl-disc*pl)+addU;   /* prorrateo (en moneda de la sección) llevado a la moneda del renglón */
     const cSub=cUnit*qty*fm, pUnit=marg<1?cUnit/(1-marg):0, pTot=pUnit*qty*fm;
     const dcli=pl>0?(1-(pUnit/pl)):0;
-    bcAdd(conBC,cur,{pl:plTot,cost:cSub,price:pTot,cUnit,pUnit});
+    bcAdd(conBC,cur,{pl:plTot,cost:cSub,price:pTot,cUnit,pUnit});const tipo=bomTipo(row);if(!conTP[tipo])conTP[tipo]={};bcAdd(conTP[tipo],cur,{pl:plTot,cost:cSub,price:pTot});
     const k=v=>cvt(v,cur,conSec,conFx);
     conCost+=k(cSub);conPrice+=k(pTot);conPL+=k(plTot);conCUnit+=k(cUnit);conPUnit+=k(pUnit);
-    return {plTot,cUnit,cSub,pUnit,pTot,dcli,cur,fm};
+    return {plTot,cUnit,cSub,pUnit,pTot,dcli,cur,fm,tipo};
   });
-  R.con={byCur:conBC,cur:conSec,cost:conCost,price:conPrice,pl:conPL,cUnitSum:conCUnit,pUnitSum:conPUnit,conCalc,prorr:num(S.con.prorr),perItem:conPer,marg:conPrice?((conPrice-conCost)/conPrice):0};
+  R.con={byTipo:conTP,byCur:conBC,cur:conSec,cost:conCost,price:conPrice,pl:conPL,cUnitSum:conCUnit,pUnitSum:conPUnit,conCalc,prorr:num(S.con.prorr),perItem:conPer,marg:conPrice?((conPrice-conCost)/conPrice):0};
 
   /* Consolidación */
   const streams=[
@@ -1391,6 +1408,13 @@ function compute(){
   return R;
 }
 
+/* Tipo de partida en Materiales/Contratos: Hardware, Soporte o Licencia/Suscripción (auto por SKU/descripción; editable por fila) */
+const TIPOS=['hw','sop','lic'];const TIPO_LBL={hw:'Hardware',sop:'Soporte',lic:'Licencias / Suscripciones'};const TIPO_SH={hw:'Hardware',sop:'Soporte',lic:'Licencia/Subs'};
+function bomTipoAuto(row){const sku=String(row&&row.sku||'').trim(),d=String(row&&row.desc||'');
+  if(/^(CON-|SVS-|CS-|SNT-|SNTC|SP-)/i.test(sku)||(/\b(support|soporte|smartnet|smart net)\b/i.test(d)&&!/licen/i.test(d)))return 'sop';
+  if(/^(LIC-|L-|D-)|-LIC$|-SUB$|^SUB-|DNA-|-DNA/i.test(sku)||/licen|subscription|suscrip/i.test(d)||(/-\d{1,2}\s*(Y|YR)$/i.test(sku)&&(/year|term|subscr|licen/i.test(d)||num(row.meses)>0)))return 'lic';
+  return 'hw';}
+function bomTipo(row){return (row&&TIPOS.includes(row.tipo))?row.tipo:bomTipoAuto(row);}
 /* Meses en Materiales/Contratos: "meses" es informativo (soporte CON-) salvo que la fila sea de cobro mensual (licencias/suscripciones) */
 function bomFactor(row){const m=num(row&&row.meses);return (row&&row.mensual&&m>0)?m:1;}
 function bomMesesTxt(row){const m=num(row&&row.meses);return m>0?String(m):'';}
@@ -1757,17 +1781,18 @@ function renderBOMtable(tag){
   St.rows.forEach((row,i)=>{
     if(row.sep){
       const trs=document.createElement('tr');trs.dataset.dndg=tag;trs.dataset.dndi=i;trs.className='sep-row';
-      trs.innerHTML=`<td class="l" colspan="17" style="background:#0c1730"><div style="display:flex;align-items:center;gap:6px">${grip(tag,i)}<span style="color:#E8632A;font-weight:800">▸</span><input type="text" data-sep="${tag}" data-i="${i}" value="${esc(row.label||'')}" placeholder="Grupo (ej. Switches LAN)" style="flex:1;min-width:0;width:100%;background:transparent;border:none;color:#E8632A;font-weight:700;font-size:13px;outline:none"></div></td><td class="fit" style="text-align:center;background:#0c1730"><button class="mini del" data-delb2="${tag}.${i}">✕</button></td>`;
+      trs.innerHTML=`<td class="l" colspan="18" style="background:#0c1730"><div style="display:flex;align-items:center;gap:6px">${grip(tag,i)}<span style="color:#E8632A;font-weight:800">▸</span><input type="text" data-sep="${tag}" data-i="${i}" value="${esc(row.label||'')}" placeholder="Grupo (ej. Switches LAN)" style="flex:1;min-width:0;width:100%;background:transparent;border:none;color:#E8632A;font-weight:700;font-size:13px;outline:none"></div></td><td class="fit" style="text-align:center;background:#0c1730"><button class="mini del" data-delb2="${tag}.${i}">✕</button></td>`;
       body.appendChild(trs);return;
     }
     const c=calc[i];
-    const tr=document.createElement('tr');tr.dataset.dndg=tag;tr.dataset.dndi=i;
+    const tr=document.createElement('tr');tr.dataset.dndg=tag;tr.dataset.dndi=i;tr.className='tp-'+c.tipo;
     tr.innerHTML=`
       <td class="l"><div style="display:flex;align-items:center;gap:3px">${grip(tag,i)}<textarea class="ta" rows="1" data-b2="${tag}" data-i="${i}" data-k="prov" style="flex:1;min-width:78px;white-space:nowrap">${esc(row.prov)}</textarea></div></td>
       <td class="l"><textarea class="ta" rows="1" data-b2="${tag}" data-i="${i}" data-k="marca">${esc(row.marca)}</textarea></td>
       <td class="fit" style="text-align:center"><input class="autow" type="text" data-b2="${tag}" data-i="${i}" data-k="item" value="${esc(row.item!=null&&row.item!==''?row.item:(i+1))}"></td>
       <td class="l"><textarea class="ta" rows="1" data-b2="${tag}" data-i="${i}" data-k="sku">${esc(row.sku)}</textarea></td>
       <td class="l"><textarea class="ta" rows="1" data-b2="${tag}" data-i="${i}" data-k="desc" style="min-width:255px">${esc(row.desc)}</textarea></td>
+      <td class="fit" style="text-align:center"><select class="tiposel ts-${c.tipo}" data-b2="${tag}" data-i="${i}" data-k="tipo" title="${row.tipo?'Tipo elegido manualmente':'Tipo detectado automáticamente (puedes cambiarlo)'}">${TIPOS.map(t=>`<option value="${t}" ${t===c.tipo?'selected':''}>${TIPO_SH[t]}${!row.tipo&&t===c.tipo?' ·auto':''}</option>`).join('')}</select></td>
       <td class="fit" style="text-align:center">${curSel(tag,i,row)}</td>
       <td class="fit" style="text-align:center"><input class="numw" type="text" inputmode="decimal" data-b2="${tag}" data-i="${i}" data-k="pl" value="${n2(row.pl)}" data-f="${esc(row.pl__f||'')}"></td>
       <td class="fit" style="text-align:center"><input class="autow" type="text" inputmode="decimal" data-b2="${tag}" data-i="${i}" data-k="qty" value="${row.qty}"></td>
@@ -1790,7 +1815,16 @@ function renderBOMtable(tag){
   $(tag+'_ptot').innerHTML=moneyBC(Rt.byCur,'price',Rt.cur);
   $(tag+'_marg').innerHTML=margBC(Rt.byCur,'cost','price',Rt.cur);
   const pp=$(tag+'_prorr');if(pp&&document.activeElement!==pp)pp.value=n2(num(St.prorr));
+  renderTipoSummary(tag,Rt);
 }
+function renderTipoSummary(tag,Rt){const el=$(tag+'_tipos');if(!el)return;const TP=Rt.byTipo||{};const used=TIPOS.filter(t=>TP[t]&&bcCurs(TP[t],['pl','cost','price']).length);
+  if(!used.length){el.innerHTML='';return;}
+  const cell=(bc,k)=>bcCurs(bc,[k]).map(c=>money(bc[c][k]||0,c)).join('<br>')||'—';
+  const mg=bc=>bcCurs(bc,['price']).map(c=>{const p=bc[c].price||0;return p?((p-(bc[c].cost||0))/p*100).toFixed(1)+'%':'—';}).join('<br>')||'—';
+  el.innerHTML=`<table class="tiposum"><thead><tr><th class="l">Desglose por tipo</th><th>PL total</th><th>Costo</th><th>Precio</th><th>Margen</th></tr></thead><tbody>`
+   +used.map(t=>`<tr class="tp-${t}"><td class="l"><span class="tchip tc-${t}">${TIPO_SH[t]}</span></td><td class="nw">${cell(TP[t],'pl')}</td><td class="nw cost">${cell(TP[t],'cost')}</td><td class="nw calc">${cell(TP[t],'price')}</td><td class="nw">${mg(TP[t])}</td></tr>`).join('')
+   +`<tr class="tot"><td class="l">Total</td><td class="nw">${cell(Rt.byCur,'pl')}</td><td class="nw cost">${cell(Rt.byCur,'cost')}</td><td class="nw calc">${cell(Rt.byCur,'price')}</td><td class="nw">${mg(Rt.byCur)}</td></tr></tbody></table>`;}
+
 function setBOMglobal(tag,field,pctVal){const St=tag==='mat'?S.mat:S.con;const v=num(pctVal)/100;St[field]=v;St.rows.forEach(r=>r[field]=v);recompute();}
 /* Conversión de moneda para calculadoras basadas en "costo" (Subcontratación y Servicio Administrado) */
 function convertCosto(St,selId,label){if(!St){return;}const tc=num(St.fx);if(tc<=0){alert('Ingresa un Tipo de cambio válido (> 0).');return;}
@@ -1816,6 +1850,7 @@ function bindBOM2(){
     const St=tag==='mat'?S.mat:S.con;
     if(k==='prov'||k==='marca'||k==='sku'||k==='desc'){St.rows[i][k]=el.value;autoGrow(el);renderQuote();}
     else if(k==='item'){St.rows[i].item=el.value;sizeMoney(el);}
+    else if(k==='tipo'){St.rows[i].tipo=el.value;recompute();}
     else if(k==='disc_pct'){St.rows[i].disc=num(el.value)/100;recompute();}
     else if(k==='margin_pct'){St.rows[i].margin=num(el.value)/100;recompute();}
     else {setNumF(St.rows[i],k,el.value);sizeMoney(el);recompute();}
@@ -1916,14 +1951,14 @@ function _renderQuote(){
   const hasMesa=mesaRows!=='';if(!mesaRows)mesaRows=`<tr><td colspan="5" class="l" style="color:#999">Sin partidas</td></tr>`;
   const mesaTotal=R.sacot.priceTotal;
   // Materiales <- BOM
-  const SMq=!!(S.comercial&&S.comercial.showMeses);
+  const SMq=!!(S.comercial&&S.comercial.showMeses);const DSGq=(S.comercial&&S.comercial.desglose)||'total';const TPq=DSGq==='columna';const SPANq=5+(SMq?1:0)+(TPq?1:0);
   let matRows='',mi=1,pmatIdx=-1;const matG=bomGroupTotals(S.mat.rows,R.mat.matCalc);
-  S.mat.rows.forEach((row,i)=>{if(row.sep){pmatIdx=i;return;}const c=R.mat.matCalc[i];if(num(row.qty)>0){if(pmatIdx>=0){const lbl=(S.mat.rows[pmatIdx].label||'').trim();const gt=matG[pmatIdx]?matG[pmatIdx].total:0;matRows+=`<tr><td colspan="${SMq?6:5}" style="font-weight:700;color:#E8632A;background:#fff3ec">${esc(lbl)}</td><td class="nw" style="font-weight:700;color:#E8632A;background:#fff3ec;text-align:right">${qGroup(matG[pmatIdx],mxMat)}</td></tr>`;pmatIdx=-1;}matRows+=`<tr><td>${esc(row.item||mi)}</td><td class="l nw">${esc(row.sku)}</td><td class="l">${esc(row.desc)}</td><td>${esc(row.qty)}</td>${SMq?'<td>'+esc(bomMesesTxt(row))+'</td>':''}<td class="nw">${qf(c.pUnit,c.cur,mxMat)+(c.fm>1&&c.pUnit>0?' /mes':'')}</td><td class="nw">${qf(c.pTot,c.cur,mxMat)}</td></tr>`;mi++;}});
-  const hasMat=matRows!=='';if(!matRows)matRows=`<tr><td colspan="${SMq?7:6}" class="l" style="color:#999">Sin materiales</td></tr>`;
+  S.mat.rows.forEach((row,i)=>{if(row.sep){pmatIdx=i;return;}const c=R.mat.matCalc[i];if(num(row.qty)>0){if(pmatIdx>=0){const lbl=(S.mat.rows[pmatIdx].label||'').trim();const gt=matG[pmatIdx]?matG[pmatIdx].total:0;matRows+=`<tr><td colspan="${SPANq}" style="font-weight:700;color:#E8632A;background:#fff3ec">${esc(lbl)}</td><td class="nw" style="font-weight:700;color:#E8632A;background:#fff3ec;text-align:right">${qGroup(matG[pmatIdx],mxMat)}</td></tr>`;pmatIdx=-1;}matRows+=`<tr><td>${esc(row.item||mi)}</td><td class="l nw">${esc(row.sku)}</td><td class="l">${esc(row.desc)}</td>${TPq?'<td class="nw">'+TIPO_SH[c.tipo]+'</td>':''}<td>${esc(row.qty)}</td>${SMq?'<td>'+esc(bomMesesTxt(row))+'</td>':''}<td class="nw">${qf(c.pUnit,c.cur,mxMat)+(c.fm>1&&c.pUnit>0?' /mes':'')}</td><td class="nw">${qf(c.pTot,c.cur,mxMat)}</td></tr>`;mi++;}});
+  const hasMat=matRows!=='';if(!matRows)matRows=`<tr><td colspan="${SPANq+1}" class="l" style="color:#999">Sin materiales</td></tr>`;
   const matTotal=R.mat.price;
   // Contratos de soporte / renovación <- Contratos
   let conRows='',ci=1,pconIdx=-1;const conG=bomGroupTotals(S.con.rows,R.con.conCalc);
-  S.con.rows.forEach((row,i)=>{if(row.sep){pconIdx=i;return;}const c=R.con.conCalc[i];if(num(row.qty)>0){if(pconIdx>=0){const lbl=(S.con.rows[pconIdx].label||'').trim();const gt=conG[pconIdx]?conG[pconIdx].total:0;conRows+=`<tr><td colspan="${SMq?6:5}" style="font-weight:700;color:#E8632A;background:#fff3ec">${esc(lbl)}</td><td class="nw" style="font-weight:700;color:#E8632A;background:#fff3ec;text-align:right">${qGroup(conG[pconIdx],mxCon)}</td></tr>`;pconIdx=-1;}conRows+=`<tr><td>${esc(row.item||ci)}</td><td class="l nw">${esc(row.sku)}</td><td class="l">${esc(row.desc)}</td><td>${esc(row.qty)}</td>${SMq?'<td>'+esc(bomMesesTxt(row))+'</td>':''}<td class="nw">${qf(c.pUnit,c.cur,mxCon)+(c.fm>1&&c.pUnit>0?' /mes':'')}</td><td class="nw">${qf(c.pTot,c.cur,mxCon)}</td></tr>`;ci++;}});
+  S.con.rows.forEach((row,i)=>{if(row.sep){pconIdx=i;return;}const c=R.con.conCalc[i];if(num(row.qty)>0){if(pconIdx>=0){const lbl=(S.con.rows[pconIdx].label||'').trim();const gt=conG[pconIdx]?conG[pconIdx].total:0;conRows+=`<tr><td colspan="${SPANq}" style="font-weight:700;color:#E8632A;background:#fff3ec">${esc(lbl)}</td><td class="nw" style="font-weight:700;color:#E8632A;background:#fff3ec;text-align:right">${qGroup(conG[pconIdx],mxCon)}</td></tr>`;pconIdx=-1;}conRows+=`<tr><td>${esc(row.item||ci)}</td><td class="l nw">${esc(row.sku)}</td><td class="l">${esc(row.desc)}</td>${TPq?'<td class="nw">'+TIPO_SH[c.tipo]+'</td>':''}<td>${esc(row.qty)}</td>${SMq?'<td>'+esc(bomMesesTxt(row))+'</td>':''}<td class="nw">${qf(c.pUnit,c.cur,mxCon)+(c.fm>1&&c.pUnit>0?' /mes':'')}</td><td class="nw">${qf(c.pTot,c.cur,mxCon)}</td></tr>`;ci++;}});
   const hasCon=conRows!=='';if(!conRows)conRows=`<tr><td colspan="6" class="l" style="color:#999">Sin contratos</td></tr>`;
   const conTotal=R.con.price;
   const QG=quoteTotalsByCur(R);
@@ -1954,11 +1989,11 @@ function _renderQuote(){
     <table><thead><tr><th class="fitc">Partida</th><th class="l" style="text-align:center">Descripción</th><th class="fitc">Cantidad</th><th class="fitc">Precio unitario</th><th class="fitc">Precio total</th></tr></thead>
       <tbody>${mesaRows}</tbody><tfoot>${qFoot('Total mesa de ayuda / recursos',R.sacot.byCur,QG.cu.mesa,4)}</tfoot></table>`:''}
     ${hasMat?`<h3>Materiales</h3>
-    <table><thead><tr><th class="fitc">No. Item</th><th class="l" style="text-align:center">No. Parte</th><th class="l" style="text-align:center">Descripción</th><th class="fitc">Cantidad</th>${SMq?'<th class="fitc">Meses</th>':''}<th class="fitc">Precio unitario</th><th class="fitc">Precio total</th></tr></thead>
-      <tbody>${matRows}</tbody><tfoot>${qFoot('Total materiales',R.mat.byCur,QG.cu.mat,5)}</tfoot></table>`:''}
+    <table><thead><tr><th class="fitc">No. Item</th><th class="l" style="text-align:center">No. Parte</th><th class="l" style="text-align:center">Descripción</th>${TPq?'<th class="fitc">Tipo</th>':''}<th class="fitc">Cantidad</th>${SMq?'<th class="fitc">Meses</th>':''}<th class="fitc">Precio unitario</th><th class="fitc">Precio total</th></tr></thead>
+      <tbody>${matRows}</tbody><tfoot>${DSGq==='tipos'?tipoFootHtml(R.mat,SPANq):''}${qFoot('Total materiales',R.mat.byCur,QG.cu.mat,SPANq)}</tfoot></table>`:''}
     ${hasCon?`<h3>Contratos de soporte / renovación</h3>
-    <table><thead><tr><th class="fitc">No. Item</th><th class="l" style="text-align:center">No. Parte</th><th class="l" style="text-align:center">Descripción</th><th class="fitc">Cantidad</th>${SMq?'<th class="fitc">Meses</th>':''}<th class="fitc">Precio unitario</th><th class="fitc">Precio total</th></tr></thead>
-      <tbody>${conRows}</tbody><tfoot>${qFoot('Total contratos',R.con.byCur,QG.cu.con,5)}</tfoot></table>`:''}
+    <table><thead><tr><th class="fitc">No. Item</th><th class="l" style="text-align:center">No. Parte</th><th class="l" style="text-align:center">Descripción</th>${TPq?'<th class="fitc">Tipo</th>':''}<th class="fitc">Cantidad</th>${SMq?'<th class="fitc">Meses</th>':''}<th class="fitc">Precio unitario</th><th class="fitc">Precio total</th></tr></thead>
+      <tbody>${conRows}</tbody><tfoot>${DSGq==='tipos'?tipoFootHtml(R.con,SPANq):''}${qFoot('Total contratos',R.con.byCur,QG.cu.con,SPANq)}</tfoot></table>`:''}
     ${totalsHtml}
     ${co.notas?`<h3>Notas</h3><div class="cond">${esc(co.notas)}</div>`:''}
     <h3>Condiciones comerciales</h3>
@@ -2040,14 +2075,15 @@ async function buildQuotePDF(){
   const mIncP=(r,c)=>c&&num(r.cant)>0;const mesaGP=groupTotalsBy((S.sa.cotiz&&S.sa.cotiz.rows)||[],R.sacot.rows,mIncP);let pmesP=-1;
   const mesa=[];((S.sa.cotiz&&S.sa.cotiz.rows)||[]).forEach((r,i)=>{if(r.sep){pmesP=i;return;}const c=R.sacot.rows[i];if(mIncP(r,c)&&pmesP>=0){const lbl=(S.sa.cotiz.rows[pmesP].label||'').trim();mesa.push([{content:lbl,colSpan:4,styles:{fontStyle:'bold',textColor:BR,fillColor:TOT,halign:'left'}},{content:qGroup(mesaGP[pmesP],mxM),styles:{fontStyle:'bold',textColor:BR,fillColor:TOT,halign:'right'}}]);pmesP=-1;}if(mIncP(r,c))mesa.push([String(r.partida||(i+1)),richCell(r.desc||''),String(num(r.cant)),qf(c.pUnit,c.cur,mxM),qf(c.pTot,c.cur,mxM)]);});
   if(mesa.length)sect('Mesa de ayuda / Recursos en sitio',['Partida','Descripción','Cantidad','Precio unitario','Precio total'],mesa,qT('Total mesa de ayuda / recursos',R.sacot.byCur,QG.cu.mesa),'',{0:{halign:'center',cellWidth:15},1:{halign:'left',cellWidth:DW},2:{halign:'center',cellWidth:18},3:{halign:'right',cellWidth:27},4:{halign:'right',cellWidth:27}});
-  const SMp=!!(S.comercial&&S.comercial.showMeses);const bomHd=['No. Item','No. Parte','Descripción','Cantidad'].concat(SMp?['Meses']:[],['Precio unitario','Precio total']);
-  const bomCs=SMp?{0:{halign:'center',cellWidth:13},1:{halign:'left',cellWidth:'wrap'},2:{halign:'left'},3:{halign:'center',cellWidth:16},4:{halign:'center',cellWidth:13},5:{halign:'right',cellWidth:26},6:{halign:'right',cellWidth:24}}:{0:{halign:'center',cellWidth:13},1:{halign:'left',cellWidth:'wrap'},2:{halign:'left'},3:{halign:'center',cellWidth:16},4:{halign:'right',cellWidth:24},5:{halign:'right',cellWidth:24}};
+  const SMp=!!(S.comercial&&S.comercial.showMeses);const DSGp=(S.comercial&&S.comercial.desglose)||'total';const TPp=DSGp==='columna';
+  const bomHd=['No. Item','No. Parte','Descripción'].concat(TPp?['Tipo']:[],['Cantidad'],SMp?['Meses']:[],['Precio unitario','Precio total']);
+  const bomCs={};(()=>{let k=0;bomCs[k++]={halign:'center',cellWidth:13};bomCs[k++]={halign:'left',cellWidth:'wrap'};bomCs[k++]={halign:'left'};if(TPp)bomCs[k++]={halign:'center',cellWidth:20};bomCs[k++]={halign:'center',cellWidth:16};if(SMp)bomCs[k++]={halign:'center',cellWidth:13};bomCs[k++]={halign:'right',cellWidth:SMp?26:24};bomCs[k++]={halign:'right',cellWidth:24};})();
   const mat=[];let pmatIdx=-1;const matG=bomGroupTotals(S.mat.rows,R.mat.matCalc);
-  S.mat.rows.forEach((row,i)=>{if(row.sep){pmatIdx=i;return;}const c=R.mat.matCalc[i];if(num(row.qty)>0){if(pmatIdx>=0){const lbl=(S.mat.rows[pmatIdx].label||'').trim();const gt=matG[pmatIdx]?matG[pmatIdx].total:0;mat.push([{content:lbl,colSpan:SMp?6:5,styles:{fontStyle:'bold',textColor:BR,fillColor:TOT,halign:'left'}},{content:qGroup(matG[pmatIdx],mxMat),styles:{fontStyle:'bold',textColor:BR,fillColor:TOT,halign:'right'}}]);pmatIdx=-1;}mat.push([String(row.item||(i+1)),String(row.sku||''),String(row.desc||''),String(num(row.qty))].concat(SMp?[bomMesesTxt(row)]:[],[qf(c.pUnit,c.cur,mxMat)+(c.fm>1&&c.pUnit>0?' /mes':''),qf(c.pTot,c.cur,mxMat)]));}});
-  if(mat.length)sect('Materiales',bomHd,mat,qT('Total materiales',R.mat.byCur,QG.cu.mat),'',bomCs);
+  S.mat.rows.forEach((row,i)=>{if(row.sep){pmatIdx=i;return;}const c=R.mat.matCalc[i];if(num(row.qty)>0){if(pmatIdx>=0){const lbl=(S.mat.rows[pmatIdx].label||'').trim();const gt=matG[pmatIdx]?matG[pmatIdx].total:0;mat.push([{content:lbl,colSpan:bomHd.length-1,styles:{fontStyle:'bold',textColor:BR,fillColor:TOT,halign:'left'}},{content:qGroup(matG[pmatIdx],mxMat),styles:{fontStyle:'bold',textColor:BR,fillColor:TOT,halign:'right'}}]);pmatIdx=-1;}mat.push([String(row.item||(i+1)),String(row.sku||''),String(row.desc||'')].concat(TPp?[TIPO_SH[c.tipo]]:[],[String(num(row.qty))],SMp?[bomMesesTxt(row)]:[],[qf(c.pUnit,c.cur,mxMat)+(c.fm>1&&c.pUnit>0?' /mes':''),qf(c.pTot,c.cur,mxMat)]));}});
+  if(mat.length)sect('Materiales',bomHd,mat,(DSGp==='tipos'?tipoRows(R.mat):[]).concat(qT('Total materiales',R.mat.byCur,QG.cu.mat)),'',bomCs);
   const con=[];let pconIdx=-1;const conG=bomGroupTotals(S.con.rows,R.con.conCalc);
-  S.con.rows.forEach((row,i)=>{if(row.sep){pconIdx=i;return;}const c=R.con.conCalc[i];if(num(row.qty)>0){if(pconIdx>=0){const lbl=(S.con.rows[pconIdx].label||'').trim();const gt=conG[pconIdx]?conG[pconIdx].total:0;con.push([{content:lbl,colSpan:SMp?6:5,styles:{fontStyle:'bold',textColor:BR,fillColor:TOT,halign:'left'}},{content:qGroup(conG[pconIdx],mxCon),styles:{fontStyle:'bold',textColor:BR,fillColor:TOT,halign:'right'}}]);pconIdx=-1;}con.push([String(row.item||(i+1)),String(row.sku||''),String(row.desc||''),String(num(row.qty))].concat(SMp?[bomMesesTxt(row)]:[],[qf(c.pUnit,c.cur,mxCon)+(c.fm>1&&c.pUnit>0?' /mes':''),qf(c.pTot,c.cur,mxCon)]));}});
-  if(con.length)sect('Contratos de soporte / renovación',bomHd,con,qT('Total contratos',R.con.byCur,QG.cu.con),'',bomCs);
+  S.con.rows.forEach((row,i)=>{if(row.sep){pconIdx=i;return;}const c=R.con.conCalc[i];if(num(row.qty)>0){if(pconIdx>=0){const lbl=(S.con.rows[pconIdx].label||'').trim();const gt=conG[pconIdx]?conG[pconIdx].total:0;con.push([{content:lbl,colSpan:bomHd.length-1,styles:{fontStyle:'bold',textColor:BR,fillColor:TOT,halign:'left'}},{content:qGroup(conG[pconIdx],mxCon),styles:{fontStyle:'bold',textColor:BR,fillColor:TOT,halign:'right'}}]);pconIdx=-1;}con.push([String(row.item||(i+1)),String(row.sku||''),String(row.desc||'')].concat(TPp?[TIPO_SH[c.tipo]]:[],[String(num(row.qty))],SMp?[bomMesesTxt(row)]:[],[qf(c.pUnit,c.cur,mxCon)+(c.fm>1&&c.pUnit>0?' /mes':''),qf(c.pTot,c.cur,mxCon)]));}});
+  if(con.length)sect('Contratos de soporte / renovación',bomHd,con,(DSGp==='tipos'?tipoRows(R.con):[]).concat(qT('Total contratos',R.con.byCur,QG.cu.con)),'',bomCs);
   if(yy>ph-34){doc.addPage();yy=M;}
   /* Totales por moneda: un bloque por cada moneda presente (USD/MXN). Si sólo hay una, un solo bloque. */
   QG.curs.forEach(c=>{const sub=QG.byCur[c],iva=sub*0.16,tot=sub+iva;
@@ -2396,9 +2432,9 @@ async function exportExcel(){flushRecompute();
     /* ---- Hoja Materiales y Contratos (fórmulas + separadores con subtotal) ---- */
     const MYC='Materiales y Contratos';
     const mc=wb.addWorksheet(MYC,{views:[{showGridLines:false}]});
-    mc.columns=[{width:14},{width:12},{width:8},{width:16},{width:34},{width:14},{width:8},{width:15},{width:10},{width:14},{width:15},{width:9},{width:14},{width:16},{width:9},{width:8},{width:10}];
-    const bomHdr=['Proveedor','Marca','No. Item','SKU','Descripción','PL unit.','Cant.','PL total','Descuento','Costo unit.','Costo subtot.','Margen','Precio unit.','Precio total','Moneda','Meses','Cobro mensual'];
-    const bomFmt=[null,null,null,null,null,'m','n','m','p','m','m','p','m','m',null,'n',null];
+    mc.columns=[{width:14},{width:12},{width:8},{width:16},{width:34},{width:14},{width:8},{width:15},{width:10},{width:14},{width:15},{width:9},{width:14},{width:16},{width:9},{width:8},{width:10},{width:14}];
+    const bomHdr=['Proveedor','Marca','No. Item','SKU','Descripción','PL unit.','Cant.','PL total','Descuento','Costo unit.','Costo subtot.','Margen','Precio unit.','Precio total','Moneda','Meses','Cobro mensual','Tipo'];
+    const bomFmt=[null,null,null,null,null,'m','n','m','p','m','m','p','m','m',null,'n',null,null];
     const FM='IF(Q{r}="Sí",MAX(P{r},1),1)';   /* licencias/suscripciones: × meses */
     let mr=1;
     const bomSheet=(St,calc,ttl,totLabel)=>{const Rt=St===S.mat?R.mat:R.con;const Rsec=Rt.cur||'MXN',Rfx=num(St.fx||S.mat.fx);
@@ -2410,7 +2446,7 @@ async function exportExcel(){flushRecompute();
         if(!(row.sku||row.desc||num(row.pl)||num(row.qty)))return;const c=calc[i];
         const kx=cvt(1,Rsec,c.cur,Rfx);const kf=(Math.abs(kx-1)>1e-12)?('*'+kx):'';   /* prorrateo (moneda de la sección) llevado a la moneda del renglón */
         const cells=[row.prov||'',row.marca||'',row.item||(i+1),row.sku||'',row.desc||'',num(row.pl),num(row.qty),F('F{r}*G{r}*'+FM,c.plTot),num(row.disc),
-          F(`F{r}*(1-I{r})+IF(G{r}>0,$B$${perRow}/(G{r}*${FM})${kf},0)`,c.cUnit),F('J{r}*G{r}*'+FM,c.cSub),num(row.margin),F('IF(L{r}<1,J{r}/(1-L{r}),0)',c.pUnit),F('M{r}*G{r}*'+FM,c.pTot),c.cur,(num(row.meses)>0?num(row.meses):''),(row.mensual?'Sí':'')];
+          F(`F{r}*(1-I{r})+IF(G{r}>0,$B$${perRow}/(G{r}*${FM})${kf},0)`,c.cUnit),F('J{r}*G{r}*'+FM,c.cSub),num(row.margin),F('IF(L{r}<1,J{r}/(1-L{r}),0)',c.pUnit),F('M{r}*G{r}*'+FM,c.pTot),c.cur,(num(row.meses)>0?num(row.meses):''),(row.mensual?'Sí':''),TIPO_SH[c.tipo]||''];
         cells.__i=i;cells.__cur=c.cur;list.push({cells});});
       /* valor de subtotal por separador (para mostrar sin recalcular) */
       for(let i=0;i<list.length;i++)if(list[i].sep){let s=0;const gb={};for(let j=i+1;j<list.length&&!list[j].sep;j++){const cc=calc[list[j].cells.__i];s+=cc.pTot;bcAdd(gb,cc.cur,{price:cc.pTot});}list[i].v=s;const gc=bcCurs(gb,['price']);list[i].cur=gc[0]||Rsec;if(gc.length>1)list[i].txt=gc.map(c=>money(gb[c].price,c)).join(' · ');}
@@ -2421,7 +2457,7 @@ async function exportExcel(){flushRecompute();
       const lc=mc.getCell(cntRow,1);lc.value='Ítems con cantidad > 0';lc.font={bold:true};lc.border=B;const vc=mc.getCell(cntRow,2);put(vc,F(`COUNTIF(G${t.first}:G${t.last},">0")`,nQ),cntRow);vc.border=B;
       const lp=mc.getCell(perRow,1);lp.value='Prorrateo por ítem';lp.font={bold:true};lp.border=B;const vp=mc.getCell(perRow,2);put(vp,F(`IF(B${cntRow}>0,B${prRow}/B${cntRow},0)`,nQ>0?num(St.prorr)/nQ:0),perRow);vp.numFmt=MONEY;vp.border=B;
       mr=t.next;
-      const tt2=curTot(mc,mr,totLabel,7,'O',t.first,t.last,{8:{L:'H',k:'pl'},11:{L:'K',k:'cost'},14:{L:'N',k:'price'}},{col:12,c:'K',p:'N'},17,Rt.byCur,Rsec);
+      const tt2=curTot(mc,mr,totLabel,7,'O',t.first,t.last,{8:{L:'H',k:'pl'},11:{L:'K',k:'cost'},14:{L:'N',k:'price'}},{col:12,c:'K',p:'N'},18,Rt.byCur,Rsec);
       mr=tt2.next+2;return {tot:tt2.rows,pos};};
     const matS=bomSheet(S.mat,R.mat.matCalc,'Materiales (BOM de infraestructura)','Totales materiales');
     const conS=bomSheet(S.con,R.con.conCalc,'Contratos de soporte / renovaciones','Totales contratos');
@@ -3113,7 +3149,7 @@ function pushToInputs(){
   $('mat_discG').value=(num(S.mat.disc)*100).toFixed(2);$('mat_marginG').value=(num(S.mat.margin)*100).toFixed(2);$('mat_fx').value=num(S.mat.fx||19);
   $('con_discG').value=(num(S.con.disc)*100).toFixed(2);$('con_marginG').value=(num(S.con.margin)*100).toFixed(2);$('con_fx').value=num(S.con.fx||19);
   if(!S.comercial)S.comercial={notas:'',condiciones:DEFAULT_CONDICIONES};
-  $('c_notas').value=S.comercial.notas||'';if($('q_meses'))$('q_meses').checked=!!S.comercial.showMeses;$('c_cond').value=S.comercial.condiciones||'';if($('c_validez'))$('c_validez').value=(S.comercial.validez!=null?S.comercial.validez:15);
+  $('c_notas').value=S.comercial.notas||'';if($('q_meses'))$('q_meses').checked=!!S.comercial.showMeses;if($('q_desglose'))$('q_desglose').value=S.comercial.desglose||'total';$('c_cond').value=S.comercial.condiciones||'';if($('c_validez'))$('c_validez').value=(S.comercial.validez!=null?S.comercial.validez:15);
 }
 
 /* ============================ TARIFAS UI ============================ */
@@ -3680,10 +3716,11 @@ function updateNavBadges(){if(!S)return;const cnt=a=>(a||[]).filter(r=>r&&!r.sep
     materiales:(cnt(S.mat.rows)+cnt(S.con.rows))||'',comercial:cnt(S.comercial&&S.comercial.comisiones)||''};
   document.querySelectorAll('[data-bd]').forEach(e=>{const v=b[e.dataset.bd];e.textContent=v===undefined?'':v;e.classList.toggle('ok',v==='✓');e.style.display=v?'':'none';});}
 /* ============================ USUARIO + CONTROL DE VERSIONES (solo propietario) ============================ */
-const APP_BUILD='2026.12.12-F2.6';
+const APP_BUILD='2026.12.12-F2.7';
 const APP_BUILT_AT='2026-12-09 23:30';
 const VERSION_OWNERS=['fernando.fernandez@sipnology.com.mx'];
 const CHANGELOG=[
+  {v:'2026.12.12-F2.7',f:'12-dic-2026',t:'Tipo de partida (Hardware / Soporte / Licencia-Subs) con color, desglose por tipo en Materiales y Contratos, y opción de desglose en el PDF.'},
   {v:'2026.12.12-F2.6',f:'12-dic-2026',t:'Importación de Cisco: reconoce los grupos «Group Name: … Subtotal=» como separadores y deduce meses de licencias por SKU (p. ej. -1YR = 12).'},
   {v:'2026.12.12-F2.5',f:'12-dic-2026',t:'Importación directa del Price Estimate de Cisco (CCW) en Materiales y Contratos; columna Meses con cobro mensual (×mes) para licencias/suscripciones; columna Meses opcional en PDF.'},
   {v:'2026.12.11-F2.4',f:'11-dic-2026',t:'Corrección: el texto de los separadores en Calculadora Serv. Admin y Propuesta de soporte se borraba al teclear en otra celda y no salía en el PDF.'},
