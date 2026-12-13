@@ -309,8 +309,14 @@ body.navmini #navMiniBtn i{transform:scaleX(-1)}
 
 
 
+
+/* Menú de columnas */
+#colMenu{min-width:230px;max-height:70vh;overflow:auto}
+.colopt{display:flex;align-items:center;gap:9px;padding:6px 10px;border-radius:7px;font-size:13px;cursor:pointer;color:var(--ink)}
+.colopt:hover{background:#1e2b4a}.colopt input{width:auto;margin:0;accent-color:#E8632A}
+.colcnt{color:#ffb38a;font-weight:600}
 /* Tipo de partida: franja de color + etiqueta */
-tr.tp-hw>td:first-child{box-shadow:inset 4px 0 0 #5b8def}tr.tp-sop>td:first-child{box-shadow:inset 4px 0 0 #22b38a}tr.tp-lic>td:first-child{box-shadow:inset 4px 0 0 #a77bf3}
+table.tiposum tr.tp-hw>td:first-child,#mat_table tr.tp-hw>td:nth-child(4),#con_table tr.tp-hw>td:nth-child(4){box-shadow:inset 4px 0 0 #5b8def}table.tiposum tr.tp-sop>td:first-child,#mat_table tr.tp-sop>td:nth-child(4),#con_table tr.tp-sop>td:nth-child(4){box-shadow:inset 4px 0 0 #22b38a}table.tiposum tr.tp-lic>td:first-child,#mat_table tr.tp-lic>td:nth-child(4),#con_table tr.tp-lic>td:nth-child(4){box-shadow:inset 4px 0 0 #a77bf3}
 select.tiposel{width:auto;min-width:112px;padding:3px 6px;font-size:11.5px;font-weight:700;border-radius:999px;cursor:pointer}
 select.tiposel.ts-hw{background:rgba(91,141,239,.18);color:#9dbbff;border-color:rgba(91,141,239,.45)}
 select.tiposel.ts-sop{background:rgba(34,179,138,.18);color:#6fe0bd;border-color:rgba(34,179,138,.45)}
@@ -427,6 +433,7 @@ body.navmini .navtools .tab.navtool{justify-content:center;padding:10px 0}
   <button id="mi_recover" onclick="recuperarBorrador()">🩹 Recuperar borrador automático</button>
 </div>
 <div id="estadoMenu" class="menu" role="menu"></div>
+<div id="colMenu" class="menu" role="menu"></div>
 <div class="wrap">
   <div id="draftBar" class="abanner draft"></div>
   <div id="frozenBar" class="abanner lock"></div>
@@ -656,7 +663,8 @@ body.navmini .navtools .tab.navtool{justify-content:center;padding:10px 0}
         <div style="width:150px"><label class="f">Prorrateo (costo a repartir)</label><input id="mat_prorr" type="text" inputmode="decimal" value="0" oninput="S.mat.prorr=num(this.value);recompute()" onchange="logEvent('Prorrateo','Materiales: '+n2(num(this.value)))" style="text-align:center" title="Costo adicional que se reparte en partes iguales entre los ítems con cantidad > 0"></div>
         <button class="btn sec" onclick="convertBOM('mat')" title="Convierte PL unit. entre MXN y USD">🔁 Convertir</button>
         <button class="btn sec" onclick="downloadTemplate('mat')">⬇️ Descargar plantilla</button>
-        <label class="btn sec" style="cursor:pointer">⬆️ Cargar plantilla<input type="file" accept=".xlsx" style="display:none" onchange="importBulk('mat',event)"></label>
+        <label class="btn sec" style="cursor:pointer" title="Plantilla de carga masiva del cotizador o Price Estimate de Cisco (CCW)">⬆️ Importar plantilla<input type="file" accept=".xlsx" style="display:none" onchange="importBulk('mat',event)"></label>
+        <button type="button" class="btn sec" data-menu="1" onclick="openColMenu(event,'mat')" title="Mostrar u ocultar columnas de esta tabla">▦ Columnas<span class="colcnt" id="mat_colcnt"></span> ▾</button>
       </div>
       <div class="hint"><b>Descuento/Margen Global</b> autollenan las columnas (puedes ajustar por fila). <b>Convertir</b> cambia los PL unit. según el Tipo de cambio y la moneda mostrada. <b>Prorrateo</b> reparte un costo en partes iguales entre los ítems (con cantidad &gt; 0) y se suma a su costo. <b>Descuento al cliente</b> = 1 − (Precio unit. / PL unit.).</div>
       <div style="overflow-x:auto">
@@ -692,7 +700,8 @@ body.navmini .navtools .tab.navtool{justify-content:center;padding:10px 0}
         <div style="width:150px"><label class="f">Prorrateo (costo a repartir)</label><input id="con_prorr" type="text" inputmode="decimal" value="0" oninput="S.con.prorr=num(this.value);recompute()" onchange="logEvent('Prorrateo','Contratos: '+n2(num(this.value)))" style="text-align:center" title="Costo adicional que se reparte en partes iguales entre los ítems con cantidad > 0"></div>
         <button class="btn sec" onclick="convertBOM('con')" title="Convierte PL unit. entre MXN y USD">🔁 Convertir</button>
         <button class="btn sec" onclick="downloadTemplate('con')">⬇️ Descargar plantilla</button>
-        <label class="btn sec" style="cursor:pointer">⬆️ Cargar plantilla<input type="file" accept=".xlsx" style="display:none" onchange="importBulk('con',event)"></label>
+        <label class="btn sec" style="cursor:pointer" title="Plantilla de carga masiva del cotizador o Price Estimate de Cisco (CCW)">⬆️ Importar plantilla<input type="file" accept=".xlsx" style="display:none" onchange="importBulk('con',event)"></label>
+        <button type="button" class="btn sec" data-menu="1" onclick="openColMenu(event,'con')" title="Mostrar u ocultar columnas de esta tabla">▦ Columnas<span class="colcnt" id="con_colcnt"></span> ▾</button>
       </div>
       <div class="hint"><b>Descuento/Margen Global</b> autollenan las columnas (puedes ajustar por fila). <b>Convertir</b> cambia los PL unit. según el Tipo de cambio y la moneda mostrada. <b>Prorrateo</b> reparte un costo en partes iguales entre los ítems (con cantidad &gt; 0) y se suma a su costo. <b>Descuento al cliente</b> = 1 − (Precio unit. / PL unit.).</div>
       <div style="overflow-x:auto">
@@ -1411,8 +1420,9 @@ function compute(){
 /* Tipo de partida en Materiales/Contratos: Hardware, Soporte o Licencia/Suscripción (auto por SKU/descripción; editable por fila) */
 const TIPOS=['hw','sop','lic'];const TIPO_LBL={hw:'Hardware',sop:'Soporte',lic:'Licencias / Suscripciones'};const TIPO_SH={hw:'Hardware',sop:'Soporte',lic:'Licencia/Subs'};
 function bomTipoAuto(row){const sku=String(row&&row.sku||'').trim(),d=String(row&&row.desc||'');
-  if(/^(CON-|SVS-|CS-|SNT-|SNTC|SP-)/i.test(sku)||(/\b(support|soporte|smartnet|smart net)\b/i.test(d)&&!/licen/i.test(d)))return 'sop';
-  if(/^(LIC-|L-|D-)|-LIC$|-SUB$|^SUB-|DNA-|-DNA/i.test(sku)||/licen|subscription|suscrip/i.test(d)||(/-\d{1,2}\s*(Y|YR)$/i.test(sku)&&(/year|term|subscr|licen/i.test(d)||num(row.meses)>0)))return 'lic';
+  if(/^(CON-|SVS-|CS-|SNT-|SNTC|SP-)/i.test(sku))return 'sop';
+  if(/^(LIC-|L-|D-)|-LIC$|-SUB$|^SUB-|DNA-|-DNA/i.test(sku)||/licen|subscription|suscrip|\bLIC\b/i.test(d)||(/-\d{1,2}\s*(Y|YR)$/i.test(sku)&&(/year|term|subscr|licen/i.test(d)||num(row.meses)>0)))return 'lic';
+  if(/\b(support|soporte|smartnet|smart net)\b/i.test(d))return 'sop';
   return 'hw';}
 function bomTipo(row){return (row&&TIPOS.includes(row.tipo))?row.tipo:bomTipoAuto(row);}
 /* Meses en Materiales/Contratos: "meses" es informativo (soporte CON-) salvo que la fila sea de cobro mensual (licencias/suscripciones) */
@@ -1787,10 +1797,10 @@ function renderBOMtable(tag){
     const c=calc[i];
     const tr=document.createElement('tr');tr.dataset.dndg=tag;tr.dataset.dndi=i;tr.className='tp-'+c.tipo;
     tr.innerHTML=`
-      <td class="l"><div style="display:flex;align-items:center;gap:3px">${grip(tag,i)}<textarea class="ta" rows="1" data-b2="${tag}" data-i="${i}" data-k="prov" style="flex:1;min-width:78px;white-space:nowrap">${esc(row.prov)}</textarea></div></td>
+      <td class="l"><textarea class="ta" rows="1" data-b2="${tag}" data-i="${i}" data-k="prov" style="min-width:78px;white-space:nowrap">${esc(row.prov)}</textarea></td>
       <td class="l"><textarea class="ta" rows="1" data-b2="${tag}" data-i="${i}" data-k="marca">${esc(row.marca)}</textarea></td>
       <td class="fit" style="text-align:center"><input class="autow" type="text" data-b2="${tag}" data-i="${i}" data-k="item" value="${esc(row.item!=null&&row.item!==''?row.item:(i+1))}"></td>
-      <td class="l"><textarea class="ta" rows="1" data-b2="${tag}" data-i="${i}" data-k="sku">${esc(row.sku)}</textarea></td>
+      <td class="l"><div style="display:flex;align-items:center;gap:3px">${grip(tag,i)}<textarea class="ta" rows="1" data-b2="${tag}" data-i="${i}" data-k="sku" style="flex:1;min-width:110px">${esc(row.sku)}</textarea></div></td>
       <td class="l"><textarea class="ta" rows="1" data-b2="${tag}" data-i="${i}" data-k="desc" style="min-width:255px">${esc(row.desc)}</textarea></td>
       <td class="fit" style="text-align:center"><select class="tiposel ts-${c.tipo}" data-b2="${tag}" data-i="${i}" data-k="tipo" title="${row.tipo?'Tipo elegido manualmente':'Tipo detectado automáticamente (puedes cambiarlo)'}">${TIPOS.map(t=>`<option value="${t}" ${t===c.tipo?'selected':''}>${TIPO_SH[t]}${!row.tipo&&t===c.tipo?' ·auto':''}</option>`).join('')}</select></td>
       <td class="fit" style="text-align:center">${curSel(tag,i,row)}</td>
@@ -1842,6 +1852,18 @@ function convertBOM(tag){const St=tag==='mat'?S.mat:S.con;const tc=num(St.fx);if
   St.moneda=to;const sel=$(tag+'_moneda');if(sel)sel.value=to;recompute();
   logEvent('Convertir moneda',(tag==='mat'?'Materiales':'Contratos')+': '+from+'→'+to+' (TC '+tc.toFixed(2)+')');
   alert('PL unit. convertidos de '+from+' a '+to+' (Tipo de cambio '+tc.toFixed(2)+').');}
+/* ===== Columnas visibles en Materiales / Contratos (preferencia del navegador; no afecta cálculos ni PDF) ===== */
+const BOM_COLS=[[1,'Proveedor'],[2,'Marca'],[3,'No. Item'],[6,'Tipo'],[7,'Moneda'],[8,'PL unit.'],[9,'Cant.'],[10,'Meses'],[11,'PL total'],[12,'Descuento'],[13,'Costo unit.'],[14,'Costo subtot.'],[15,'Margen'],[16,'Precio unit.'],[17,'Precio total'],[18,'Descuento al cliente']];
+let _colHide=(()=>{try{const v=JSON.parse(localStorage.getItem('sip_colvis')||'{}');return {mat:Array.isArray(v.mat)?v.mat:[],con:Array.isArray(v.con)?v.con:[]};}catch(_){return {mat:[],con:[]};}})();
+function applyColVis(){let css='';['mat','con'].forEach(t=>{(_colHide[t]||[]).forEach(n=>{css+=`#${t}_table tr:not(.sep-row)>*:nth-child(${n}){display:none}`;});const c=$(t+'_colcnt');if(c)c.textContent=(_colHide[t]||[]).length?(' · '+(_colHide[t].length)+' ocultas'):'';});
+  let st=$('colvisStyle');if(!st){st=document.createElement('style');st.id='colvisStyle';document.head.appendChild(st);}st.textContent=css;
+  try{localStorage.setItem('sip_colvis',JSON.stringify(_colHide));}catch(_){}}
+function openColMenu(ev,tag){ev.stopPropagation();renderColMenu(tag);openMenu('colMenu',ev.currentTarget);}
+function renderColMenu(tag){const h=_colHide[tag]||[];const m=$('colMenu');
+  m.innerHTML=`<div class="mh">COLUMNAS · ${tag==='mat'?'MATERIALES':'CONTRATOS'}</div>`+BOM_COLS.map(([n,l])=>`<label class="colopt"><input type="checkbox" ${h.includes(n)?'':'checked'} onchange="toggleCol('${tag}',${n},this.checked)"> ${l}</label>`).join('')
+   +`<div class="small" style="padding:6px 10px">SKU y Descripción siempre visibles.</div><div class="sep"></div><button onclick="showAllCols('${tag}')">↺ Mostrar todas</button>`;}
+function toggleCol(tag,n,show){const a=new Set(_colHide[tag]||[]);if(show)a.delete(n);else a.add(n);_colHide[tag]=[...a].sort((x,y)=>x-y);applyColVis();}
+function showAllCols(tag){_colHide[tag]=[];applyColVis();renderColMenu(tag);}
 /* Separadores (Materiales, Contratos, Calc. Serv. Admin y Propuesta de soporte): guardan su texto al escribir */
 function bindSepInputs(root){(root||document).querySelectorAll('[data-sep]').forEach(el=>{el.oninput=()=>{const tag=el.dataset.sep,i=+el.dataset.i;const arr=tag==='mat'?S.mat.rows:tag==='con'?S.con.rows:tag==='sacalc'?((S.sa.sacalc&&S.sa.sacalc.rows)||[]):((S.sa.cotiz&&S.sa.cotiz.rows)||[]);if(arr&&arr[i]){arr[i].label=el.value;renderQuote();}};});}
 function bindBOM2(){
@@ -3274,7 +3296,7 @@ function toast(msg,kind){let t=$('toast');if(!t){t=document.createElement('div')
 /* Menús flotantes (posición fija para no recortarse dentro de la barra con scroll) */
 function openMenu(id,anchor){document.querySelectorAll('.menu.on').forEach(m=>{if(m.id!==id)m.classList.remove('on');});const m=$(id);if(!m)return;
   if(m.classList.contains('on')){m.classList.remove('on');return;}renderSaveState();m.classList.add('on');
-  const r=anchor.getBoundingClientRect();const w=m.offsetWidth,h=m.offsetHeight;let x=Math.min(r.left,window.innerWidth-w-8),y=r.bottom+6;if(y+h>window.innerHeight-8)y=Math.max(8,r.top-h-6);m.style.left=Math.max(8,x)+'px';m.style.top=y+'px';}
+  const r=anchor.getBoundingClientRect();const w=m.offsetWidth,h=m.offsetHeight;let x=Math.min(r.left,window.innerWidth-w-8),y=r.bottom+6;if(y+h>window.innerHeight-8)y=Math.max(8,r.top-h-6);y=Math.max(8,Math.min(y,window.innerHeight-h-8));m.style.left=Math.max(8,x)+'px';m.style.top=y+'px';}
 document.addEventListener('click',e=>{if(!e.target.closest('.menu')&&!e.target.closest('[data-menu]'))document.querySelectorAll('.menu.on').forEach(m=>m.classList.remove('on'));});
 window.addEventListener('resize',()=>document.querySelectorAll('.menu.on').forEach(m=>m.classList.remove('on')));
 function toggleSaveMenu(ev){ev.stopPropagation();openMenu('saveMenu',ev.currentTarget.closest('.splitbtn')||ev.currentTarget);}
@@ -3716,10 +3738,11 @@ function updateNavBadges(){if(!S)return;const cnt=a=>(a||[]).filter(r=>r&&!r.sep
     materiales:(cnt(S.mat.rows)+cnt(S.con.rows))||'',comercial:cnt(S.comercial&&S.comercial.comisiones)||''};
   document.querySelectorAll('[data-bd]').forEach(e=>{const v=b[e.dataset.bd];e.textContent=v===undefined?'':v;e.classList.toggle('ok',v==='✓');e.style.display=v?'':'none';});}
 /* ============================ USUARIO + CONTROL DE VERSIONES (solo propietario) ============================ */
-const APP_BUILD='2026.12.12-F2.7';
+const APP_BUILD='2026.12.12-F2.8';
 const APP_BUILT_AT='2026-12-09 23:30';
 const VERSION_OWNERS=['fernando.fernandez@sipnology.com.mx'];
 const CHANGELOG=[
+  {v:'2026.12.12-F2.8',f:'12-dic-2026',t:'Mostrar/ocultar columnas en Materiales y Contratos (se recuerda por navegador); «Cargar plantilla» ahora se llama «Importar plantilla»; mejor detección de licencias que dicen «Support».'},
   {v:'2026.12.12-F2.7',f:'12-dic-2026',t:'Tipo de partida (Hardware / Soporte / Licencia-Subs) con color, desglose por tipo en Materiales y Contratos, y opción de desglose en el PDF.'},
   {v:'2026.12.12-F2.6',f:'12-dic-2026',t:'Importación de Cisco: reconoce los grupos «Group Name: … Subtotal=» como separadores y deduce meses de licencias por SKU (p. ej. -1YR = 12).'},
   {v:'2026.12.12-F2.5',f:'12-dic-2026',t:'Importación directa del Price Estimate de Cisco (CCW) en Materiales y Contratos; columna Meses con cobro mensual (×mes) para licencias/suscripciones; columna Meses opcional en PDF.'},
@@ -3819,6 +3842,7 @@ function init(){
   recompute();
   catalogPullSilent();
   try{fetchLiveFX();}catch(e){}
+  try{applyColVis();}catch(e){}
   setTimeout(prefetchLibs,3000);
   _savedSnap=snapOf();renderSaveState();checkDraftOnStart();
   initAuthGate();
