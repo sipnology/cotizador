@@ -402,7 +402,7 @@ body.navmini .navtools .tab.navtool{justify-content:center;padding:10px 0}
   <div class="acts">
     <button class="btn sec tb" data-menu="1" onclick="openMenuBtn(event,'fileMenu')" title="Nueva, abrir o restablecer"><span class="ic">📁</span><span class="lb">Archivo ▾</span></button>
     <button class="btn sec tb" data-menu="1" onclick="openMenuBtn(event,'exportMenu')" title="PDF, Excel, .json y envío por correo"><span class="ic">⤒</span><span class="lb">Exportar ▾</span></button>
-    <div class="splitbtn"><button id="btnGuardar" class="btn tb" onclick="guardarAhora()" title="Guardar en SharePoint (⌘S / Ctrl+S)"><span class="ic">💾</span><span class="lb">Guardar</span></button><button class="btn caret" data-menu="1" onclick="toggleSaveMenu(event)" title="Más opciones de guardado" aria-label="Más opciones de guardado">▾</button></div>
+    <div class="splitbtn"><button id="btnGuardar" class="btn tb" onclick="guardarPreguntar()" title="Guardar en SharePoint (⌘S / Ctrl+S): misma versión o versión nueva"><span class="ic">💾</span><span class="lb">Guardar</span></button><button class="btn caret" data-menu="1" onclick="toggleSaveMenu(event)" title="Más opciones de guardado" aria-label="Más opciones de guardado">▾</button></div>
   </div>
   <div id="userBox" class="userbox"></div>
 </header>
@@ -425,7 +425,7 @@ body.navmini .navtools .tab.navtool{justify-content:center;padding:10px 0}
 <div id="userMenu" class="menu" role="menu"></div>
 <div id="moreMenu" class="menu" role="menu"></div>
 <div id="saveMenu" class="menu" role="menu">
-  <button onclick="guardarAhora()">💾 Guardar<span class="kbd">⌘S</span></button>
+  <button onclick="guardarPreguntar()">💾 Guardar…<span class="kbd">⌘S</span></button>
   <button onclick="guardarCambios()">🆕 Guardar como nueva versión…</button>
   <button onclick="duplicarCotizacion()">⧉ Duplicar para otro cliente…</button>
   <div class="sep"></div>
@@ -3246,7 +3246,7 @@ let localFileHandle=null, openedFileName=null, hasFile=false;
 function projectPayload(){return {state:S,clients:DB_CLIENTS,dirs:{preventa:DIR.preventa,ejecutivos:DIR.ejecutivos,oficinas:DIR.oficinas}};}
 function dlLocal(json,fname){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=fname;a.click();}
 function bumpVersion(ver,major){const m=/^v?(\d+)(?:\.(\d+))?$/i.exec(String(ver||'v1'));let M=m?+m[1]:1,N=(m&&m[2]!=null)?+m[2]:0;if(major){M+=1;N=0;}else{N+=1;}return 'v'+M+(N>0?('.'+N):'');}
-function setVersion(v){if(!S.proyecto)S.proyecto={};S.proyecto.version=v;const el=$('p_version');if(el)el.value=v;const lbl=$('p_verlbl');if(lbl)lbl.textContent='('+v+')';}
+function setVersion(v){if(!S.proyecto)S.proyecto={};S.proyecto.version=v;const el=$('p_version');if(el)el.value=v;const lbl=$('p_verlbl');if(lbl)lbl.textContent='('+v+')';try{renderHeaderQuoteTitle();}catch(_){}}
 async function saveLocalNew(json){const fname=openedFileName||(costeoBaseName()+'.json');
   if(window.showSaveFilePicker){try{const h=await window.showSaveFilePicker({suggestedName:fname,types:[{description:'Proyecto Sipnology',accept:{'application/json':['.json']}}]});const w=await h.createWritable();await w.write(json);await w.close();localFileHandle=h;openedFileName=h.name;return true;}catch(e){if(e&&e.name==='AbortError')return false;}}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([json],{type:'application/json'}));a.download=fname;a.click();openedFileName=fname;return true;}
@@ -3275,7 +3275,7 @@ function readDraft(){try{return JSON.parse(localStorage.getItem(DRAFT_KEY)||'nul
 function worthKeeping(){try{return !!(hasFile||S.proyecto.empresa||S.proyecto.oportunidad||(S.mat.rows||[]).length||(S.con.rows||[]).length);}catch(_){return false;}}
 function writeDraft(){if(!worthKeeping())return;try{localStorage.setItem(DRAFT_KEY,JSON.stringify({at:Date.now(),name:openedFileName,rel:_fileRel,etag:_fileETag,hasFile,saved:_savedSnap?1:0,state:S}));}catch(_){}}
 function clearDraft(){try{localStorage.removeItem(DRAFT_KEY);}catch(_){}hideNotice('draftBar');}
-function markSaved(o){o=o||{};_savedSnap=snapOf();_isDirty=false;_lastSavedAt=o.when===undefined?Date.now():o.when;if(_dirtyT){clearTimeout(_dirtyT);_dirtyT=null;}if(!o.keepDraft)clearDraft();renderSaveState();}
+function markSaved(o){o=o||{};try{renderHeaderQuoteTitle();}catch(_){}_savedSnap=snapOf();_isDirty=false;_lastSavedAt=o.when===undefined?Date.now():o.when;if(_dirtyT){clearTimeout(_dirtyT);_dirtyT=null;}if(!o.keepDraft)clearDraft();renderSaveState();}
 function checkDirty(){_dirtyT=null;if(_savedSnap===null)return;const d=snapOf()!==_savedSnap;_isDirty=d;if(d)writeDraft();renderSaveState();}
 function scheduleDirtyCheck(){if(_dirtyT)clearTimeout(_dirtyT);_dirtyT=setTimeout(checkDirty,800);}
 function isFrozen(){const e=S&&S.proyecto&&S.proyecto.enviada;return !!(e&&e.version&&e.version===S.proyecto.version);}
@@ -3363,6 +3363,25 @@ async function guardarNuevaVersion(o){o=o||{};const keep={rel:_fileRel,etag:_fil
   let ok=false,err=null;try{ok=await guardarAhora({silent:o.silent,forceSame:true});}catch(e){err=e;}
   if(!ok){_fileRel=keep.rel;_fileETag=keep.etag;hasFile=keep.has;openedFileName=keep.name;localFileHandle=keep.h;setVersion(keep.ver);S.proyecto.estado=keep.est;S.historial=keep.hist;}
   renderHistorial();renderQuote();renderSaveState();if(err)throw err;return ok;}
+/* Botón Guardar: pregunta si se guarda sobre la misma versión o como versión nueva */
+function guardarPreguntar(){closeMenus();flushRecompute();syncFromInputs();
+  if(!hasFile)return guardarAhora();          /* primera vez: se crea la versión actual */
+  const v=S.proyecto.version||'v1',fr=isFrozen();
+  $('modal').innerHTML=`<h3>Guardar cotización</h3>
+    <div class="hint">${fr?('🔒 <b>'+esc(v)+'</b> ya se envió al cliente y está congelada: tus cambios se guardarán como versión nueva.'):('Versión actual: <b>'+esc(v)+'</b>. Elige si sobrescribes esta versión o creas una nueva (la actual se conserva).')}</div>
+    <div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">
+      <label class="row svopt" style="gap:8px;${fr?'opacity:.45':''}"><input type="radio" name="svkind" value="misma" ${fr?'disabled':'checked'} style="width:auto"> <span>Misma versión <b>${esc(v)}</b> <span class="small">· sobrescribe el archivo actual</span></span></label>
+      <label class="row svopt" style="gap:8px"><input type="radio" name="svkind" value="menor" ${fr?'checked':''} style="width:auto"> <span>Nueva versión menor <b>${esc(bumpVersion(v,false))}</b> <span class="small">· ajustes</span></span></label>
+      <label class="row svopt" style="gap:8px"><input type="radio" name="svkind" value="mayor" style="width:auto"> <span>Nueva versión mayor <b>${esc(bumpVersion(v,true))}</b> <span class="small">· cambio importante</span></span></label>
+    </div>
+    <div style="margin-top:10px"><label class="f">Resumen del cambio (opcional, queda en el historial)</label><textarea id="sv_resumen" class="ta" rows="2" placeholder="Ej. Se ajustó el descuento de Cisco"></textarea></div>
+    <div class="row" style="margin-top:14px"><button class="btn" id="sv_ok">💾 Guardar</button><button class="btn sec" onclick="closeModal()">Cancelar</button></div>`;
+  _modalNoDismiss=true;$('overlay').classList.add('on');
+  $('sv_ok').onclick=async()=>{const kind=((document.querySelector('input[name=svkind]:checked')||{}).value)||'menor';const resumen=($('sv_resumen').value||'').trim();closeModal();
+    if(kind==='misma'){if(resumen){if(!Array.isArray(S.historial))S.historial=[];const d=new Date();S.historial.unshift({fecha:ymdLocal(d),hora:d.toTimeString().slice(0,5),version:S.proyecto.version||'v1',resumen});renderHistorial();}
+      await guardarAhora({forceSame:true});}
+    else await guardarNuevaVersion({kind,resumen});};
+  setTimeout(()=>{const b=$('sv_ok');if(b)b.focus();},30);}
 function closeMenus(){document.querySelectorAll('.menu.on').forEach(m=>m.classList.remove('on'));}
 function guardarCambios(){closeMenus();syncFromInputs();
   $('modal').innerHTML=`<h3>Guardar como nueva versión</h3><div class="hint">Se crea un archivo nuevo en SharePoint; la versión actual (<b>${esc(S.proyecto.version||'v1')}</b>) se conserva sin cambios.</div>
@@ -3415,7 +3434,7 @@ async function repoPutBinary(rel,bytes,ctype){const {H,drive}=await repoCtxI();
 async function repoPutJSON(json,relpath){const {H,drive}=await repoCtxI();const r=await gPut(H,drive,relpath,json,'application/json',null);if(!r.ok)throw new Error('HTTP '+r.status);return true;}
 function updateSaveButtons(){renderSaveState();}
 /* Atajo de teclado ⌘S / Ctrl+S y aviso al cerrar con cambios sin guardar */
-document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&!e.altKey&&(e.key||'').toLowerCase()==='s'){e.preventDefault();if(authState!=='locked')guardarAhora();}});
+document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&!e.shiftKey&&!e.altKey&&(e.key||'').toLowerCase()==='s'){e.preventDefault();if(authState!=='locked'&&!$('overlay').classList.contains('on'))guardarPreguntar();}});
 window.addEventListener('beforeunload',e=>{try{checkDirty();if(_isDirty&&worthKeeping()){e.preventDefault();e.returnValue='';}}catch(_){}});
 ['input','change'].forEach(t=>document.addEventListener(t,scheduleDirtyCheck,true));
 document.addEventListener('click',e=>{if(e.target.closest('button,.mini,[data-copy],[data-del]'))scheduleDirtyCheck();},true);
@@ -3738,10 +3757,11 @@ function updateNavBadges(){if(!S)return;const cnt=a=>(a||[]).filter(r=>r&&!r.sep
     materiales:(cnt(S.mat.rows)+cnt(S.con.rows))||'',comercial:cnt(S.comercial&&S.comercial.comisiones)||''};
   document.querySelectorAll('[data-bd]').forEach(e=>{const v=b[e.dataset.bd];e.textContent=v===undefined?'':v;e.classList.toggle('ok',v==='✓');e.style.display=v?'':'none';});}
 /* ============================ USUARIO + CONTROL DE VERSIONES (solo propietario) ============================ */
-const APP_BUILD='2026.12.12-F2.8';
+const APP_BUILD='2026.12.16-F2.9';
 const APP_BUILT_AT='2026-12-09 23:30';
 const VERSION_OWNERS=['fernando.fernandez@sipnology.com.mx'];
 const CHANGELOG=[
+  {v:'2026.12.16-F2.9',f:'16-dic-2026',t:'Guardar pregunta si es la misma versión o una nueva (menor/mayor); el nombre del encabezado se actualiza al cambiar de versión.'},
   {v:'2026.12.12-F2.8',f:'12-dic-2026',t:'Mostrar/ocultar columnas en Materiales y Contratos (se recuerda por navegador); «Cargar plantilla» ahora se llama «Importar plantilla»; mejor detección de licencias que dicen «Support».'},
   {v:'2026.12.12-F2.7',f:'12-dic-2026',t:'Tipo de partida (Hardware / Soporte / Licencia-Subs) con color, desglose por tipo en Materiales y Contratos, y opción de desglose en el PDF.'},
   {v:'2026.12.12-F2.6',f:'12-dic-2026',t:'Importación de Cisco: reconoce los grupos «Group Name: … Subtotal=» como separadores y deduce meses de licencias por SKU (p. ej. -1YR = 12).'},
