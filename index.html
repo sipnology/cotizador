@@ -121,6 +121,7 @@ input[type=date]::-webkit-calendar-picker-indicator:hover{opacity:1}
 .rtebar button:hover{background:#22314f}
 .rte{min-height:34px;max-height:220px;width:100%;box-sizing:border-box;overflow-x:auto;overflow-y:auto;overflow-wrap:normal;word-break:normal;white-space:normal;border:1px solid var(--line);border-radius:6px;padding:5px 7px;background:#0c1730;color:#e8eefc;font-size:12px;line-height:1.35}
 td.rtecell{width:40%;max-width:0}
+.rtenotas .rte{min-height:90px;max-height:420px}
 td.rtecell .rte,td.rtecell .rtebar{max-width:100%}
 .rte *{color:#e8eefc !important;background-color:transparent !important}
 .rte:focus{outline:1px solid #E8632A}
@@ -629,7 +630,8 @@ body.navmini .navtools .tab.navtool{justify-content:center;padding:10px 0}
         <tbody id="sacalc_body"></tbody>
       </table>
       <div style="margin-top:8px;display:flex;gap:8px"><button class="mini add" onclick="addSacalc()">＋ Agregar fila</button><button class="mini add" onclick="addSaSep('sacalc')" title="Inserta una fila separadora (solo etiqueta de grupo)">＋ Separador</button></div>
-      <div class="kpis" style="margin-top:12px;grid-template-columns:repeat(4,1fr)">
+      <div class="kpis" style="margin-top:12px;grid-template-columns:repeat(5,1fr)">
+        <div class="kpi cost"><div class="lab">Costo unitario</div><div class="val" id="sacalc_cunit">–</div></div>
         <div class="kpi cost"><div class="lab">Costo Servicio Administrado</div><div class="val" id="sacalc_cost">–</div></div>
         <div class="kpi"><div class="lab">Margen</div><div class="val" id="sacalc_marg">–</div></div>
         <div class="kpi good"><div class="lab">Precio unitario</div><div class="val" id="sacalc_punit">–</div></div>
@@ -753,7 +755,7 @@ body.navmini .navtools .tab.navtool{justify-content:center;padding:10px 0}
       <h2>Condiciones comerciales</h2>
       <div class="hint">Lo que captures aquí se refleja en la cotización (igual que la hoja Print del Excel).</div>
       <div style="width:240px;margin-bottom:14px"><label class="f">Validez de la cotización (días)</label><input id="c_validez" type="number" min="0" step="1" value="15" style="text-align:center" oninput="S.comercial.validez=num(this.value);renderQuote()"></div>
-      <div style="margin-bottom:14px"><label class="f">Notas</label><textarea id="c_notas" class="ta" rows="2"></textarea></div>
+      <div style="margin-bottom:14px" class="rtewrap rtenotas" id="c_notas_wrap"><label class="f">Notas</label><div id="c_notas_rte"></div></div>
       <div><label class="f">Condiciones comerciales</label><textarea id="c_cond" class="ta" rows="16" style="line-height:1.5"></textarea></div>
     </div>
     <div class="card">
@@ -1178,7 +1180,7 @@ function htmlToRich(html){const out=[];let s=String(html==null?'':html);
 function htmlToText(html){let s=String(html==null?'':html);if(!/[<]/.test(s))return s;
   return htmlToRich(s).map(p=>'    '.repeat(p.lvl||0)+(p.b?p.b+' ':'')+(p.t||'')).join('\n').replace(/\n{3,}/g,'\n\n').trim();}
 /* Editor de texto enriquecido reutilizable (barra + contenteditable) */
-const RTE_TARGETS={prop:{arr:()=>(S.ing.prop&&S.ing.prop.rows),field:'concepto'},sacot:{arr:()=>(S.sa.cotiz&&S.sa.cotiz.rows),field:'desc'}};
+const RTE_TARGETS={cnotas:{arr:()=>{if(!S.comercial)S.comercial={notas:'',condiciones:''};return [S.comercial];},field:'notas'},prop:{arr:()=>(S.ing.prop&&S.ing.prop.rows),field:'concepto'},sacot:{arr:()=>(S.sa.cotiz&&S.sa.cotiz.rows),field:'desc'}};
 function rteBar(g,i){return `<div class="rtebar"><button type="button" data-rtecmd="bold" title="Negrita"><b>B</b></button><button type="button" data-rtecmd="italic" title="Cursiva"><i>I</i></button><button type="button" data-rtecmd="underline" title="Subrayado"><u>U</u></button><button type="button" data-rtecmd="insertUnorderedList" title="Viñetas">•</button><button type="button" data-rtecmd="insertOrderedList" title="Lista numerada">1.</button><button type="button" data-rtecmd="outdent" title="Reducir sangría / subir nivel de viñeta (Shift+Tab)">⇤</button><button type="button" data-rtecmd="indent" title="Aumentar sangría / bajar nivel de viñeta (Tab)">⇥</button></div><div class="rte" contenteditable="true" data-rteg="${g}" data-rtei="${i}"></div>`;}
 function rteStore(g,i,html){const t=RTE_TARGETS[g];if(!t)return;const a=t.arr();if(a&&a[i])a[i][t.field]=sanitizeHtml(html);}
 function rteFill(root){(root||document).querySelectorAll('.rte[data-rteg]').forEach(ed=>{const t=RTE_TARGETS[ed.dataset.rteg];if(!t)return;const a=t.arr();const i=+ed.dataset.rtei;ed.innerHTML=conceptoToHtml(a&&a[i]?a[i][t.field]:'');});}
@@ -1186,7 +1188,7 @@ function bindRTE(root){
   (root||document).querySelectorAll('.rte[data-rteg]').forEach(ed=>{ed.oninput=()=>{rteStore(ed.dataset.rteg,+ed.dataset.rtei,ed.innerHTML);renderQuote();};
     ed.onkeydown=e=>{if(e.key!=='Tab')return;e.preventDefault();document.execCommand(e.shiftKey?'outdent':'indent',false,null);rteStore(ed.dataset.rteg,+ed.dataset.rtei,ed.innerHTML);renderQuote();};
     ed.onpaste=e=>{e.preventDefault();const t=((e.clipboardData||window.clipboardData).getData('text/plain'))||'';document.execCommand('insertText',false,t);rteStore(ed.dataset.rteg,+ed.dataset.rtei,ed.innerHTML);renderQuote();};});
-  (root||document).querySelectorAll('.rtebar button[data-rtecmd]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{const ed=b.closest('td').querySelector('.rte');if(!ed)return;ed.focus();document.execCommand(b.dataset.rtecmd,false,null);rteStore(ed.dataset.rteg,+ed.dataset.rtei,ed.innerHTML);renderQuote();};});
+  (root||document).querySelectorAll('.rtebar button[data-rtecmd]').forEach(b=>{b.onmousedown=e=>e.preventDefault();b.onclick=()=>{const ed=(b.closest('td')||b.closest('.rtewrap')).querySelector('.rte');if(!ed)return;ed.focus();document.execCommand(b.dataset.rtecmd,false,null);rteStore(ed.dataset.rteg,+ed.dataset.rtei,ed.innerHTML);renderQuote();};});
 }
 function profileCost(p,moneda,fx){return (CFG.profiles[p]||0)*(moneda==='MXN'?num(fx):1);}
 function volDisc(n){for(const b of CFG.volume){if(n>=b.lo&&n<=b.hi)return b.d;}return 0;}
@@ -1271,7 +1273,7 @@ function compute(){
   /* Calculadora Servicio Administrado (independiente, NO entra al Resumen Financiero) */
   const xac=S.sa.sacalc||{rows:[]};
   let xaCost=0,xaPrice=0,xaPUnit=0; const xaRows=[],xaBC={};const xaSec=CUR_SECS.sacalc.cur(),xaFx=CUR_SECS.sacalc.fx();
-  (xac.rows||[]).forEach(r=>{if(r.sep){xaRows.push({sep:true,baseUnit:0,cost:0,price:0,pUnit:0,cur:xaSec});return;}const cur=curOf(r,xaSec);const bu=num(r.costo);const cost=bu*num(r.cant);const mm=num(r.margin);const price=mm<1?(bu/(1-mm))*num(r.cant):0;const pUnit=mm<1?bu/(1-mm):0;xaRows.push({baseUnit:bu,cost,price,pUnit,cur});bcAdd(xaBC,cur,{cost,price,pUnit});xaCost+=cvt(cost,cur,xaSec,xaFx);xaPrice+=cvt(price,cur,xaSec,xaFx);xaPUnit+=cvt(pUnit,cur,xaSec,xaFx);});
+  (xac.rows||[]).forEach(r=>{if(r.sep){xaRows.push({sep:true,baseUnit:0,cost:0,price:0,pUnit:0,cur:xaSec});return;}const cur=curOf(r,xaSec);const bu=num(r.costo);const cost=bu*num(r.cant);const mm=num(r.margin);const price=mm<1?(bu/(1-mm))*num(r.cant):0;const pUnit=mm<1?bu/(1-mm):0;xaRows.push({baseUnit:bu,cost,price,pUnit,cur});bcAdd(xaBC,cur,{cost,price,pUnit,cUnit:bu});xaCost+=cvt(cost,cur,xaSec,xaFx);xaPrice+=cvt(price,cur,xaSec,xaFx);xaPUnit+=cvt(pUnit,cur,xaSec,xaFx);});
   R.sacalc={cost:xaCost,price:xaPrice,pUnitSum:xaPUnit,rows:xaRows,byCur:xaBC,cur:xaSec,marg:xaPrice?((xaPrice-xaCost)/xaPrice):0};
 
   /* Propuesta Ingeniería (calculadora independiente, mismas fórmulas que Subcontratación) */
@@ -1770,7 +1772,7 @@ function renderSA(){
         <td>${copyBtn('sacalc',i)}<button class="mini del" data-delsacx="${i}">✕</button></td>`;
       xb.appendChild(tr);
     });
-    if(R.sacalc){const b=R.sacalc.byCur,c=R.sacalc.cur;$('sacalc_cost').innerHTML=moneyBC(b,'cost',c);$('sacalc_punit').innerHTML=moneyBC(b,'pUnit',c);$('sacalc_price').innerHTML=moneyBC(b,'price',c);$('sacalc_marg').innerHTML=margBC(b,'cost','price',c);}
+    if(R.sacalc){const b=R.sacalc.byCur,c=R.sacalc.cur;$('sacalc_cost').innerHTML=moneyBC(b,'cost',c);if($('sacalc_cunit'))$('sacalc_cunit').innerHTML=moneyBC(b,'cUnit',c);$('sacalc_punit').innerHTML=moneyBC(b,'pUnit',c);$('sacalc_price').innerHTML=moneyBC(b,'price',c);$('sacalc_marg').innerHTML=margBC(b,'cost','price',c);}
     document.querySelectorAll('[data-sacx]').forEach(el=>{el.oninput=()=>{const i=+el.dataset.sacx,k=el.dataset.k;
       if(k==='concepto'||k==='nota'){S.sa.sacalc.rows[i][k]=el.value;autoGrow(el);}
       else if(k==='margin_pct'){S.sa.sacalc.rows[i].margin=num(el.value)/100;recompute();}
@@ -2017,7 +2019,7 @@ function _renderQuote(){
     <table><thead><tr><th class="fitc">No. Item</th><th class="l" style="text-align:center">No. Parte</th><th class="l" style="text-align:center">Descripción</th>${TPq?'<th class="fitc">Tipo</th>':''}<th class="fitc">Cantidad</th>${SMq?'<th class="fitc">Meses</th>':''}<th class="fitc">Precio unitario</th><th class="fitc">Precio total</th></tr></thead>
       <tbody>${conRows}</tbody><tfoot>${DSGq==='tipos'?tipoFootHtml(R.con,SPANq):''}${qFoot('Total contratos',R.con.byCur,QG.cu.con,SPANq)}</tfoot></table>`:''}
     ${totalsHtml}
-    ${co.notas?`<h3>Notas</h3><div class="cond">${esc(co.notas)}</div>`:''}
+    ${htmlToText(co.notas||'').trim()?`<h3>Notas</h3><div class="cond rich" style="white-space:normal">${conceptoToHtml(co.notas)}</div>`:''}
     <h3>Condiciones comerciales</h3>
     <div class="cond">${esc(co.condiciones||'')}</div>
     <table style="margin-top:26px" class="sign"><tr>
@@ -2118,7 +2120,11 @@ async function buildQuotePDF(){
   yy+=2;
   const co=S.comercial||{};
   const addTxt=(title,txt)=>{if(!txt)return;if(yy>ph-24){doc.addPage();yy=M;}doc.setFontSize(11);doc.setTextColor(BR[0],BR[1],BR[2]);doc.setFont(undefined,'bold');doc.text(title,M,yy);yy+=5;doc.setFontSize(8.5);doc.setTextColor(51);doc.setFont(undefined,'normal');doc.splitTextToSize(txt,cw).forEach(ln=>{if(yy>ph-14){doc.addPage();yy=M;}doc.text(ln,M,yy);yy+=4;});yy+=3;};
-  if(co.notas)addTxt('Notas',co.notas);
+  const addRichTxt=(title,html)=>{const paras=htmlToRich(html||'');if(!paras.some(p=>(p.t||'').trim()))return;if(yy>ph-24){doc.addPage();yy=M;}
+    doc.setFontSize(11);doc.setTextColor(BR[0],BR[1],BR[2]);doc.setFont(undefined,'bold');doc.text(title,M,yy);yy+=5;doc.setFontSize(8.5);doc.setTextColor(51);doc.setFont(undefined,'normal');
+    paras.forEach(p=>{const ind=(p.lvl||0)*5+(p.b?4:0);const lines=p.t?doc.splitTextToSize(p.t,cw-ind):[''];
+      lines.forEach((t,k)=>{if(yy>ph-14){doc.addPage();yy=M;}if(k===0&&p.b)doc.text(p.b,M+(p.lvl||0)*5,yy);doc.text(t,M+ind,yy);yy+=3.8;});});yy+=2;};
+  addRichTxt('Notas',co.notas);
   addTxt('Condiciones comerciales',(co.condiciones||''));
   if(yy>ph-28){doc.addPage();yy=M;}yy+=12;
   doc.setDrawColor(120);doc.setLineWidth(0.3);doc.line(M+8,yy,M+68,yy);doc.line(pw-M-68,yy,pw-M-8,yy);yy+=5;
@@ -2491,7 +2497,7 @@ async function exportExcel(){flushRecompute();
     let comisTot=0;
     {const co=S.comercial||{};let cr=1;
      const block=(t,txt)=>{title(cc,cr,t);cr++;cc.mergeCells(cr,1,cr,5);const c=cc.getCell(cr,1);c.value=txt||'—';c.alignment={wrapText:true,vertical:'top'};const nl=String(txt||'').split('\n').length;cc.getRow(cr).height=Math.max(18,Math.min(400,nl*15));cr+=2;};
-     block('Notas',co.notas||'');block('Condiciones comerciales',co.condiciones||'');
+     block('Notas',htmlToText(co.notas||''));block('Condiciones comerciales',co.condiciones||'');
      title(cc,cr,'Comisiones/Bolsa/Eventos');cr++;
      const cmRows=((co.comisiones)||[]).map((r,i)=>[r.partida||(i+1),r.desc||'',num(r.cant),num(r.monto),r.nota||'']);
      const cmt=tbl(cc,cr,['Partida','Descripción','Cantidad','Monto','Notas'],cmRows.length?cmRows:[['','—',0,0,'']],[null,null,'n','m',null]);
@@ -2564,7 +2570,7 @@ async function exportExcel(){flushRecompute();
       r=sumRow(q,r,'TOTAL ('+c+')',5,{6:{val:F(`F${rs}+F${ri}`,sub+iva),fmt:c}},6);r++;});
     r+=1;
     const co=S.comercial||{notas:'',condiciones:''};
-    if(co.notas){qh(r,'Notas');r++;q.mergeCells(r,1,r,6);q.getCell('A'+r).value=co.notas;q.getCell('A'+r).alignment={wrapText:true,vertical:'top'};q.getCell('A'+r).font={size:10};r+=3;}
+    if(htmlToText(co.notas||'').trim()){qh(r,'Notas');r++;q.mergeCells(r,1,r,6);q.getCell('A'+r).value=htmlToText(co.notas);q.getCell('A'+r).alignment={wrapText:true,vertical:'top'};q.getCell('A'+r).font={size:10};r+=3;}
     qh(r,'Condiciones comerciales');r++;q.mergeCells(r,1,r+18,6);q.getCell('A'+r).value=co.condiciones||'';q.getCell('A'+r).alignment={wrapText:true,vertical:'top'};q.getCell('A'+r).font={size:9};r+=20;
     q.mergeCells(r,1,r,6);q.getCell('A'+r).value='Cotización expresada en '+(cur==='USD'?'Dólares Americanos (USD)':'Pesos Mexicanos (MXN)')+'.';q.getCell('A'+r).font={size:9,italic:true,color:{argb:'FF888888'}};r+=3;
     q.getCell('A'+r).value='_____________________________';q.getCell('D'+r).value='_____________________________';r++;
@@ -3143,7 +3149,6 @@ function bindHeaderInputs(){
     t_sector:['tecnico','sector'],t_tipoimpl:['tecnico','tipoimpl'],t_soporte:['tecnico','soporte'],t_despliegue:['tecnico','despliegue'],
     t_sitios:['tecnico','sitios'],t_dur:['tecnico','dur'],t_marcas:['tecnico','marcas'],t_notas:['tecnico','notas']};
   for(const id in map){const el=$(id);if(!el)continue;el.oninput=el.onchange=()=>{if(id==='t_dur'){el.value=el.value.replace(/[^0-9]/g,'');}S[map[id][0]][map[id][1]]=el.value;if(id==='p_oficina'){const o=DIR.oficinas.find(x=>x.name===el.value);$('p_ciudad').value=o?o.city:'';}if(id==='p_fecha')updateFechaPH();if(el.classList.contains('ta'))autoGrow(el);renderQuote();};}
-  $('c_notas').oninput=()=>{if(!S.comercial)S.comercial={notas:'',condiciones:''};S.comercial.notas=$('c_notas').value;autoGrow($('c_notas'));renderQuote();};
   $('c_cond').oninput=()=>{if(!S.comercial)S.comercial={notas:'',condiciones:''};S.comercial.condiciones=$('c_cond').value;autoGrow($('c_cond'));renderQuote();};
 }
 function syncFromInputs(){
@@ -3177,7 +3182,7 @@ function pushToInputs(){
   $('mat_discG').value=(num(S.mat.disc)*100).toFixed(2);$('mat_marginG').value=(num(S.mat.margin)*100).toFixed(2);$('mat_fx').value=num(S.mat.fx||19);
   $('con_discG').value=(num(S.con.disc)*100).toFixed(2);$('con_marginG').value=(num(S.con.margin)*100).toFixed(2);$('con_fx').value=num(S.con.fx||19);
   if(!S.comercial)S.comercial={notas:'',condiciones:DEFAULT_CONDICIONES};
-  $('c_notas').value=S.comercial.notas||'';if($('q_meses'))$('q_meses').checked=!!S.comercial.showMeses;if($('q_desglose'))$('q_desglose').value=S.comercial.desglose||'total';$('c_cond').value=S.comercial.condiciones||'';if($('c_validez'))$('c_validez').value=(S.comercial.validez!=null?S.comercial.validez:15);
+  {const w=$('c_notas_rte');if(w){if(!w.firstChild)w.innerHTML=rteBar('cnotas',0);rteFill(w);bindRTE(w);}}if($('q_meses'))$('q_meses').checked=!!S.comercial.showMeses;if($('q_desglose'))$('q_desglose').value=S.comercial.desglose||'total';$('c_cond').value=S.comercial.condiciones||'';if($('c_validez'))$('c_validez').value=(S.comercial.validez!=null?S.comercial.validez:15);
 }
 
 /* ============================ TARIFAS UI ============================ */
@@ -3763,10 +3768,11 @@ function updateNavBadges(){if(!S)return;const cnt=a=>(a||[]).filter(r=>r&&!r.sep
     materiales:(cnt(S.mat.rows)+cnt(S.con.rows))||'',comercial:cnt(S.comercial&&S.comercial.comisiones)||''};
   document.querySelectorAll('[data-bd]').forEach(e=>{const v=b[e.dataset.bd];e.textContent=v===undefined?'':v;e.classList.toggle('ok',v==='✓');e.style.display=v?'':'none';});}
 /* ============================ USUARIO + CONTROL DE VERSIONES (solo propietario) ============================ */
-const APP_BUILD='2026.12.21-F2.10';
+const APP_BUILD='2026.12.28-F2.11';
 const APP_BUILT_AT='2026-12-09 23:30';
 const VERSION_OWNERS=['fernando.fernandez@sipnology.com.mx'];
 const CHANGELOG=[
+  {v:'2026.12.28-F2.11',f:'28-dic-2026',t:'Costo unitario en Calculadora Serv. Admin; Notas de Condiciones comerciales con editor de texto enriquecido (negrita, viñetas, sangría) también en vista previa, PDF y Excel.'},
   {v:'2026.12.21-F2.10',f:'21-dic-2026',t:'Importación Cisco: el «Initial Term» se asigna a la línea que le corresponde (ya no se repite en la primera) y el cobro mensual se detecta con el propio total de Cisco.'},
   {v:'2026.12.16-F2.9',f:'16-dic-2026',t:'Guardar pregunta si es la misma versión o una nueva (menor/mayor); el nombre del encabezado se actualiza al cambiar de versión.'},
   {v:'2026.12.12-F2.8',f:'12-dic-2026',t:'Mostrar/ocultar columnas en Materiales y Contratos (se recuerda por navegador); «Cargar plantilla» ahora se llama «Importar plantilla»; mejor detección de licencias que dicen «Support».'},
