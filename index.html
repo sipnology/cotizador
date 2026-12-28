@@ -2074,7 +2074,7 @@ async function buildQuotePDF(){
     doc.autoTable({startY:yy+2,head:[head],
       body:body.length?body:[[{content:'Sin partidas',colSpan:head.length,styles:{halign:'left',textColor:150}}]],
       foot:(Array.isArray(total)?total:[{label:tlabel,val:total}]).map(t=>[{content:t.label,colSpan:head.length-1,styles:{halign:'right',fontStyle:'bold'}},n2(t.val)]),
-      theme:'grid',showFoot:'lastPage',showHead:'everyPage',
+      theme:'grid',showFoot:'lastPage',showHead:'everyPage',rowPageBreak:'avoid',
       headStyles:{fillColor:BR,textColor:255,fontStyle:'bold',halign:'center',fontSize:7.5,overflow:'visible',valign:'middle'},
       footStyles:{fillColor:TOT,textColor:20,fontStyle:'bold',fontSize:8,halign:'right'},
       bodyStyles:{fontSize:7.5,textColor:34,valign:'top',lineColor:LN,lineWidth:0.2},
@@ -2119,11 +2119,21 @@ async function buildQuotePDF(){
     yy=doc.lastAutoTable.finalY+3;});
   yy+=2;
   const co=S.comercial||{};
-  const addTxt=(title,txt)=>{if(!txt)return;if(yy>ph-24){doc.addPage();yy=M;}doc.setFontSize(11);doc.setTextColor(BR[0],BR[1],BR[2]);doc.setFont(undefined,'bold');doc.text(title,M,yy);yy+=5;doc.setFontSize(8.5);doc.setTextColor(51);doc.setFont(undefined,'normal');doc.splitTextToSize(txt,cw).forEach(ln=>{if(yy>ph-14){doc.addPage();yy=M;}doc.text(ln,M,yy);yy+=4;});yy+=3;};
-  const addRichTxt=(title,html)=>{const paras=htmlToRich(html||'');if(!paras.some(p=>(p.t||'').trim()))return;if(yy>ph-24){doc.addPage();yy=M;}
+  /* Texto largo sin cortes feos: cada párrafo/viñeta se mantiene completo en una página (si no cabe, pasa entero a la siguiente)
+     y el título nunca queda solo al final de una página. */
+  const PB=ph-14;
+  const addTxt=(title,txt)=>{if(!txt)return;doc.setFontSize(8.5);doc.setFont(undefined,'normal');
+    const paras=String(txt).split('\n').map(t=>t.trim()===''?['']:doc.splitTextToSize(t,cw));
+    const firstH=5+Math.min(3,(paras[0]||['']).length)*4;if(yy+firstH>PB){doc.addPage();yy=M;}
     doc.setFontSize(11);doc.setTextColor(BR[0],BR[1],BR[2]);doc.setFont(undefined,'bold');doc.text(title,M,yy);yy+=5;doc.setFontSize(8.5);doc.setTextColor(51);doc.setFont(undefined,'normal');
-    paras.forEach(p=>{const ind=(p.lvl||0)*5+(p.b?4:0);const lines=p.t?doc.splitTextToSize(p.t,cw-ind):[''];
-      lines.forEach((t,k)=>{if(yy>ph-14){doc.addPage();yy=M;}if(k===0&&p.b)doc.text(p.b,M+(p.lvl||0)*5,yy);doc.text(t,M+ind,yy);yy+=3.8;});});yy+=2;};
+    paras.forEach(lines=>{const h=lines.length*4;if(yy+h>PB&&h<=PB-M){doc.addPage();yy=M;}lines.forEach(ln=>{if(yy>PB){doc.addPage();yy=M;}doc.text(ln,M,yy);yy+=4;});});yy+=3;};
+  const addRichTxt=(title,html)=>{const paras=htmlToRich(html||'');if(!paras.some(p=>(p.t||'').trim()))return;
+    doc.setFontSize(8.5);doc.setFont(undefined,'normal');
+    const blocks=paras.map(p=>{const ind=(p.lvl||0)*5+(p.b?4:0);return {p,ind,lines:p.t?doc.splitTextToSize(p.t,cw-ind):['']};});
+    const firstH=5+Math.min(3,blocks[0].lines.length)*3.8;if(yy+firstH>PB){doc.addPage();yy=M;}
+    doc.setFontSize(11);doc.setTextColor(BR[0],BR[1],BR[2]);doc.setFont(undefined,'bold');doc.text(title,M,yy);yy+=5;doc.setFontSize(8.5);doc.setTextColor(51);doc.setFont(undefined,'normal');
+    blocks.forEach(({p,ind,lines})=>{const h=lines.length*3.8;if(yy+h>PB&&h<=PB-M){doc.addPage();yy=M;}
+      lines.forEach((t,k)=>{if(yy>PB){doc.addPage();yy=M;}if(k===0&&p.b)doc.text(p.b,M+(p.lvl||0)*5,yy);doc.text(t,M+ind,yy);yy+=3.8;});});yy+=2;};
   addRichTxt('Notas',co.notas);
   addTxt('Condiciones comerciales',(co.condiciones||''));
   if(yy>ph-28){doc.addPage();yy=M;}yy+=12;
@@ -3768,10 +3778,11 @@ function updateNavBadges(){if(!S)return;const cnt=a=>(a||[]).filter(r=>r&&!r.sep
     materiales:(cnt(S.mat.rows)+cnt(S.con.rows))||'',comercial:cnt(S.comercial&&S.comercial.comisiones)||''};
   document.querySelectorAll('[data-bd]').forEach(e=>{const v=b[e.dataset.bd];e.textContent=v===undefined?'':v;e.classList.toggle('ok',v==='✓');e.style.display=v?'':'none';});}
 /* ============================ USUARIO + CONTROL DE VERSIONES (solo propietario) ============================ */
-const APP_BUILD='2026.12.28-F2.11';
+const APP_BUILD='2026.12.28-F2.12';
 const APP_BUILT_AT='2026-12-09 23:30';
 const VERSION_OWNERS=['fernando.fernandez@sipnology.com.mx'];
 const CHANGELOG=[
+  {v:'2026.12.28-F2.12',f:'28-dic-2026',t:'PDF: notas y condiciones ya no parten un párrafo o viñeta entre dos páginas, y el título no queda solo al final de la hoja.'},
   {v:'2026.12.28-F2.11',f:'28-dic-2026',t:'Costo unitario en Calculadora Serv. Admin; Notas de Condiciones comerciales con editor de texto enriquecido (negrita, viñetas, sangría) también en vista previa, PDF y Excel.'},
   {v:'2026.12.21-F2.10',f:'21-dic-2026',t:'Importación Cisco: el «Initial Term» se asigna a la línea que le corresponde (ya no se repite en la primera) y el cobro mensual se detecta con el propio total de Cisco.'},
   {v:'2026.12.16-F2.9',f:'16-dic-2026',t:'Guardar pregunta si es la misma versión o una nueva (menor/mayor); el nombre del encabezado se actualiza al cambiar de versión.'},
