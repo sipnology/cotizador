@@ -2068,10 +2068,12 @@ async function buildQuotePDF(){
     styles:{fontSize:8.5,cellPadding:3,fillColor:INFO,textColor:40,lineColor:LN,lineWidth:0.2,valign:'top'},
     columnStyles:{0:{cellWidth:cw*0.56},1:{cellWidth:cw*0.44}},margin:{left:M,right:M}});
   yy=doc.lastAutoTable.finalY+5;
+  /* Título de sección como en la vista previa: MAYÚSCULAS naranja con línea inferior */
+  const secTitle=t=>{doc.setFontSize(10.5);doc.setTextColor(BR[0],BR[1],BR[2]);doc.setFont(undefined,'bold');doc.text(String(t).toUpperCase(),M,yy);doc.setDrawColor(244,201,173);doc.setLineWidth(0.45);doc.line(M,yy+1.6,pw-M,yy+1.6);doc.setLineWidth(0.2);};
   const sect=(title,head,body,total,tlabel,cols)=>{
     if(yy>ph-28){doc.addPage();yy=M;}
-    doc.setFontSize(11);doc.setTextColor(BR[0],BR[1],BR[2]);doc.setFont(undefined,'bold');doc.text(title,M,yy);
-    doc.autoTable({startY:yy+2,head:[head],
+    secTitle(title);
+    doc.autoTable({startY:yy+3.4,head:[head],
       body:body.length?body:[[{content:'Sin partidas',colSpan:head.length,styles:{halign:'left',textColor:150}}]],
       foot:(Array.isArray(total)?total:[{label:tlabel,val:total}]).map(t=>[{content:t.label,colSpan:head.length-1,styles:{halign:'right',fontStyle:'bold'}},n2(t.val)]),
       theme:'grid',showFoot:'lastPage',showHead:'everyPage',rowPageBreak:'avoid',
@@ -2125,13 +2127,13 @@ async function buildQuotePDF(){
   const addTxt=(title,txt)=>{if(!txt)return;doc.setFontSize(8.5);doc.setFont(undefined,'normal');
     const paras=String(txt).split('\n').map(t=>t.trim()===''?['']:doc.splitTextToSize(t,cw));
     const firstH=5+Math.min(3,(paras[0]||['']).length)*4;if(yy+firstH>PB){doc.addPage();yy=M;}
-    doc.setFontSize(11);doc.setTextColor(BR[0],BR[1],BR[2]);doc.setFont(undefined,'bold');doc.text(title,M,yy);yy+=5;doc.setFontSize(8.5);doc.setTextColor(51);doc.setFont(undefined,'normal');
+    secTitle(title);yy+=6.5;doc.setFontSize(8.5);doc.setTextColor(51);doc.setFont(undefined,'normal');
     paras.forEach(lines=>{const h=lines.length*4;if(yy+h>PB&&h<=PB-M){doc.addPage();yy=M;}lines.forEach(ln=>{if(yy>PB){doc.addPage();yy=M;}doc.text(ln,M,yy);yy+=4;});});yy+=3;};
   const addRichTxt=(title,html)=>{const paras=htmlToRich(html||'');if(!paras.some(p=>(p.t||'').trim()))return;
     doc.setFontSize(8.5);doc.setFont(undefined,'normal');
     const blocks=paras.map(p=>{const ind=(p.lvl||0)*5+(p.b?4:0);return {p,ind,lines:p.t?doc.splitTextToSize(p.t,cw-ind):['']};});
     const firstH=5+Math.min(3,blocks[0].lines.length)*3.8;if(yy+firstH>PB){doc.addPage();yy=M;}
-    doc.setFontSize(11);doc.setTextColor(BR[0],BR[1],BR[2]);doc.setFont(undefined,'bold');doc.text(title,M,yy);yy+=5;doc.setFontSize(8.5);doc.setTextColor(51);doc.setFont(undefined,'normal');
+    secTitle(title);yy+=6.5;doc.setFontSize(8.5);doc.setTextColor(51);doc.setFont(undefined,'normal');
     blocks.forEach(({p,ind,lines})=>{const h=lines.length*3.8;if(yy+h>PB&&h<=PB-M){doc.addPage();yy=M;}
       lines.forEach((t,k)=>{if(yy>PB){doc.addPage();yy=M;}if(k===0&&p.b)doc.text(p.b,M+(p.lvl||0)*5,yy);doc.text(t,M+ind,yy);yy+=3.8;});});yy+=2;};
   addRichTxt('Notas',co.notas);
@@ -3778,10 +3780,11 @@ function updateNavBadges(){if(!S)return;const cnt=a=>(a||[]).filter(r=>r&&!r.sep
     materiales:(cnt(S.mat.rows)+cnt(S.con.rows))||'',comercial:cnt(S.comercial&&S.comercial.comisiones)||''};
   document.querySelectorAll('[data-bd]').forEach(e=>{const v=b[e.dataset.bd];e.textContent=v===undefined?'':v;e.classList.toggle('ok',v==='✓');e.style.display=v?'':'none';});}
 /* ============================ USUARIO + CONTROL DE VERSIONES (solo propietario) ============================ */
-const APP_BUILD='2026.12.28-F2.12';
+const APP_BUILD='2026.12.28-F2.13';
 const APP_BUILT_AT='2026-12-09 23:30';
 const VERSION_OWNERS=['fernando.fernandez@sipnology.com.mx'];
 const CHANGELOG=[
+  {v:'2026.12.28-F2.13',f:'28-dic-2026',t:'PDF: títulos de sección en mayúsculas naranja con la línea inferior, igual que la vista previa.'},
   {v:'2026.12.28-F2.12',f:'28-dic-2026',t:'PDF: notas y condiciones ya no parten un párrafo o viñeta entre dos páginas, y el título no queda solo al final de la hoja.'},
   {v:'2026.12.28-F2.11',f:'28-dic-2026',t:'Costo unitario en Calculadora Serv. Admin; Notas de Condiciones comerciales con editor de texto enriquecido (negrita, viñetas, sangría) también en vista previa, PDF y Excel.'},
   {v:'2026.12.21-F2.10',f:'21-dic-2026',t:'Importación Cisco: el «Initial Term» se asigna a la línea que le corresponde (ya no se repite en la primera) y el cobro mensual se detecta con el propio total de Cisco.'},
