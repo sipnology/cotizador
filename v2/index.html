@@ -532,6 +532,7 @@ html[data-theme=dark] .st-borrador{background:#222c3a;color:#c6d0de}html[data-th
 /* Mover y borrar */
 .menu .dng{color:var(--bad)}.menu button:disabled{opacity:.45;cursor:default}.menu .mn{padding:8px 12px 10px;max-width:270px;font-size:12.5px;color:var(--mut);line-height:1.45}.btn.dngb{background:var(--bad);border-color:var(--bad);color:#fff}html[data-theme=dark] .btn.dngb{color:#1b0d0d}
 .binr{cursor:default;padding:10px 12px}.binr>span{flex:1;min-width:0}.binr b{display:block}
+.hm-row .acts .icb{color:var(--ink2)}.hm-row [data-more] .v2i{stroke-width:3.2}
 </style>
 </head>
 <body>
@@ -3940,11 +3941,11 @@ function updateNavBadges(){if(!S)return;const cnt=a=>(a||[]).filter(r=>r&&!r.sep
     materiales:(cnt(S.mat.rows)+cnt(S.con.rows))||'',comercial:cnt(S.comercial&&S.comercial.comisiones)||''};
   document.querySelectorAll('[data-bd]').forEach(e=>{const v=b[e.dataset.bd];e.textContent=v===undefined?'':v;e.classList.toggle('ok',v==='✓');e.style.display=v?'':'none';});}
 /* ============================ USUARIO + CONTROL DE VERSIONES (solo propietario) ============================ */
-const APP_BUILD='V2-0.10';
+const APP_BUILD='V2-0.10.1';
 const APP_BUILT_AT='2026-12-09 23:30';
 const VERSION_OWNERS=['fernando.fernandez@sipnology.com.mx'];
 const CHANGELOG=[
-  {v:'V2-0.10',f:'29-dic-2026',t:'Administradores: mover, borrar y restaurar cotizaciones desde Inicio, con Papelera.'},
+  {v:'V2-0.10.1',f:'29-dic-2026',t:'Administradores: mover, borrar y restaurar cotizaciones desde Inicio, con Papelera.'},
   {v:'V2-0.9',f:'29-dic-2026',t:'Casillas de Inicio con el color de cada estado.'},
   {v:'V2-0.8',f:'29-dic-2026',t:'Encabezados de las calculadoras con el mismo tamaño y formato.'},
   {v:'V2-0.7',f:'29-dic-2026',t:'Los viáticos ya no aparecen como concepto en Resultado financiero.'},
