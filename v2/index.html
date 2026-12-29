@@ -893,7 +893,7 @@ body:has(#updBar.on) #toast{bottom:104px}
         <tbody id="r_body"></tbody>
         <tfoot id="r_foot"></tfoot>
       </table>
-      <div class="small" style="margin-top:6px">Impuestos y logística de materiales se muestran por separado y no se incluyen en el margen global (igual que en el Excel). El <b>TOTAL</b> se consolida en <b>MXN</b>: los rubros en USD se convierten con su tipo de cambio.</div>
+      <div class="hint" id="rf_note" style="margin-top:12px"></div>
     </div>
   </section>
 
@@ -2566,12 +2566,12 @@ async function exportExcel(){flushRecompute();
     title(ing,ir,'Calculadora de Viajes y Viáticos');ir++;
     const tripRows=[];S.ing.trips.forEach((t,i)=>{const c=R.trip.rows[i];if(num(t.cant)>0||num(t.costo)>0){const a=[t.concepto||'',num(t.cant),num(t.costo),F('B{r}*C{r}',c.price),t.nota||'',c.cur];a.__cur=c.cur;tripRows.push(a);}});
     const trt=tbl(ing,ir,['Concepto','Cantidad','Costo unit.','Precio total','Notas','Moneda'],tripRows.length?tripRows:[['—',0,0,F('B{r}*C{r}',0),'',R.trip.cur]],[null,'n','m','m',null,null]);
-    ir=trt.next;ir=curTot(ing,ir,'Precio total viajes',3,'F',trt.first,trt.last,{4:{L:'D',k:'price'}},null,6,R.trip.byCur,R.trip.cur).next+1;
+    ir=trt.next;const tripT=curTot(ing,ir,'Precio total viajes',3,'F',trt.first,trt.last,{4:{L:'D',k:'price'}},null,6,R.trip.byCur,R.trip.cur);ir=tripT.next+1;
     title(ing,ir,'Propuesta Ingeniería');ir++;
     const propRows=((S.ing.prop&&S.ing.prop.rows)||[]).map((row,i)=>{const cc=R.prop.rows[i].cur;const a=[row.partida||(i+1),htmlToText(row.concepto||''),num(row.cant),num(row.costo),F('C{r}*D{r}',R.prop.rows[i].pTot),cc];a.__i=i;a.__cur=cc;return a;});
     const pt=tbl(ing,ir,['Partida','Descripción','Cantidad','Precio unitario','Precio total','Moneda'],propRows.length?propRows:[['','—',0,0,F('C{r}*D{r}',0),R.prop.cur]],[null,null,'n','m','m',null]);
     const propPos=posOf(propRows,ir);ir=pt.next;
-    ir=curTot(ing,ir,'Precio total propuesta',4,'F',pt.first,pt.last,{5:{L:'E',k:'price'}},null,6,R.prop.byCur,R.prop.cur).next;
+    const propT=curTot(ing,ir,'Precio total propuesta',4,'F',pt.first,pt.last,{5:{L:'E',k:'price'}},null,6,R.prop.byCur,R.prop.cur);ir=propT.next;
 
     /* ---- Hoja Serv. Administrados (fórmulas) ---- */
     const SAN='Calculadora Serv. Admin';
@@ -2615,7 +2615,7 @@ async function exportExcel(){flushRecompute();
     const sacotRows=groupRows(sepList((S.sa.cotiz&&S.sa.cotiz.rows)||[],R.sacot.rows,(row,i)=>{const cc=R.sacot.rows[i].cur;const a=[row.partida||(i+1),htmlToText(row.desc||''),num(row.cant),num(row.costo),F('C{r}*D{r}',R.sacot.rows[i].pTot),cc];a.__cur=cc;return a;},R.sacot.cur),sr,'E');
     const sct=tbl(sa,sr,['Partida','Descripción','Cantidad','Precio unitario','Precio total','Moneda'],sacotRows.length?sacotRows:[['','—',0,0,F('C{r}*D{r}',0),R.sacot.cur]],[null,null,'n','m','m',null]);
     const sacotPos=posOf(sacotRows,sr);sr=sct.next;
-    sr=curTot(sa,sr,'Precio total propuesta soporte',4,'F',sct.first,sct.last,{5:{L:'E',k:'price'}},null,6,R.sacot.byCur,R.sacot.cur).next;
+    const sacotT=curTot(sa,sr,'Precio total propuesta soporte',4,'F',sct.first,sct.last,{5:{L:'E',k:'price'}},null,6,R.sacot.byCur,R.sacot.cur);sr=sacotT.next;
 
     /* ---- Hoja Materiales y Contratos (fórmulas + separadores con subtotal) ---- */
     const MYC='Materiales y Contratos';
@@ -2669,12 +2669,13 @@ async function exportExcel(){flushRecompute();
     const TB=R.total.byCur||{};const rcurs=['MXN','USD'].filter(c=>c==='MXN'||bcCurs(TB,['cost','price']).includes(c));
     rf.columns=[{width:40}].concat(...rcurs.map(()=>[{width:18},{width:18},{width:18},{width:11}]));
     let rr=4;title(rf,rr,'Resumen financiero — '+(p.empresa||'')+(rcurs.length>1?' (por moneda, sin convertir)':''));rr++;
-    const SRC=[{ref:SH(ING),rows:ingT.rows,c:'G',p:'I'},{ref:SH(ING),rows:subcT.rows,c:'F',p:'G'},{ref:SH(SAN),rows:xaT.rows,c:'F',p:'G'},
-               {ref:SH(SAN),rows:onT.rows,c:'G',p:'K'},{ref:SH(MYC),rows:matS.tot,c:'K',p:'N'},{ref:SH(MYC),rows:conS.tot,c:'K',p:'N'}];
+    const XR={ing:[SH(ING),ingT.rows,'G','I'],subc:[SH(ING),subcT.rows,'F','G'],trip:[SH(ING),tripT.rows,'D','D'],sac:[SH(SAN),xaT.rows,'F','G'],ons:[SH(SAN),onT.rows,'G','K'],mat:[SH(MYC),matS.tot,'K','N'],con:[SH(MYC),conS.tot,'K','N'],prop:[SH(ING),propT.rows,'','E'],sacot:[SH(SAN),sacotT.rows,'','E']};
+    const xrf=(id,c,w)=>{if(id==='pack'){if(c!==NCUR(S.sa.moneda)||!R.total.all.some(x=>x.id==='pack'))return '';const z=SH(SAN);return w?z+'K'+rdt.first:z+'F'+rdt.first+'*'+z+'D'+rdt.first;}const x=XR[id];return x&&x[1][c]?x[0]+x[2+w]+x[1][c]:'';};
+    const xdf=(id,c)=>{const [p,g]=id==='dIng'?['prop',['ing','subc','trip']]:['sacot',['sac','ons','pack']];return (xrf(p,c,1)||'0')+g.map(k=>xrf(k,c,1)).filter(Boolean).map(f=>'-'+f).join('');};
     const CL=ci=>({c:COL(2+ci*4),p:COL(3+ci*4),u:COL(4+ci*4),m:COL(5+ci*4)});
     const rHdr=['Concepto'],rFmt=[null];rcurs.forEach(c=>{rHdr.push('Costo '+c,'Precio '+c,'Utilidad '+c,'Margen '+c);rFmt.push(c,c,c,'p');});
-    const sRows=R.total.streams.map((s,i)=>{const arr=[s.k];rcurs.forEach((c,ci)=>{const L=CL(ci),b=(s.byCur||{})[c]||{},rw=SRC[i].rows[c];
-      arr.push(rw?F(SRC[i].ref+SRC[i].c+rw,b.cost||0):0,rw?F(SRC[i].ref+SRC[i].p+rw,b.price||0):0,F(`${L.p}{r}-${L.c}{r}`,(b.price||0)-(b.cost||0)),F(`IF(${L.p}{r}=0,0,${L.u}{r}/${L.p}{r})`,b.price?((b.price-(b.cost||0))/b.price):0));});return arr;});
+    const sRows=R.total.all.map(s=>{const arr=[s.k];rcurs.forEach((c,ci)=>{const L=CL(ci),b=(s.byCur||{})[c]||{},fc=s.dif?'':xrf(s.id,c,0),fp=s.dif?xdf(s.id,c):xrf(s.id,c,1);
+      arr.push(fc?F(fc,b.cost||0):0,fp?F(fp,b.price||0):0,F(`${L.p}{r}-${L.c}{r}`,(b.price||0)-(b.cost||0)),s.dif?'':F(`IF(${L.p}{r}=0,0,${L.u}{r}/${L.p}{r})`,b.price?((b.price-(b.cost||0))/b.price):0));});return arr;});
     const rft=tbl(rf,rr,rHdr,sRows,rFmt);rr=rft.next;const rTot=rr;
     {const cells={};rcurs.forEach((c,ci)=>{const L=CL(ci),t=TB[c]||{},k=2+ci*4;cells[k]={val:F(`SUM(${L.c}${rft.first}:${L.c}${rft.last})`,t.cost||0),fmt:c};cells[k+1]={val:F(`SUM(${L.p}${rft.first}:${L.p}${rft.last})`,t.price||0),fmt:c};cells[k+2]={val:F(`${L.p}{r}-${L.c}{r}`,t.profit||0),fmt:c};cells[k+3]={val:F(`IF(${L.p}{r}=0,0,${L.u}{r}/${L.p}{r})`,t.margin||0),fmt:'p'};});
      rr=sumRow(rf,rr,'TOTAL',1,cells,1+rcurs.length*4);}
@@ -3925,10 +3926,11 @@ function updateNavBadges(){if(!S)return;const cnt=a=>(a||[]).filter(r=>r&&!r.sep
     materiales:(cnt(S.mat.rows)+cnt(S.con.rows))||'',comercial:cnt(S.comercial&&S.comercial.comisiones)||''};
   document.querySelectorAll('[data-bd]').forEach(e=>{const v=b[e.dataset.bd];e.textContent=v===undefined?'':v;e.classList.toggle('ok',v==='✓');e.style.display=v?'':'none';});}
 /* ============================ USUARIO + CONTROL DE VERSIONES (solo propietario) ============================ */
-const APP_BUILD='V2-0.5';
+const APP_BUILD='V2-0.6';
 const APP_BUILT_AT='2026-12-09 23:30';
 const VERSION_OWNERS=['fernando.fernandez@sipnology.com.mx'];
 const CHANGELOG=[
+  {v:'V2-0.6',f:'29-dic-2026',t:'Resultado financiero: el precio es el total de la propuesta antes de IVA y el costo incluye viáticos. También en el Excel.'},
   {v:'V2-0.5',f:'29-dic-2026',t:'Administradores editables en Configuración, aviso de versión nueva con botón para actualizar, sección Servicios y soporte, íconos nuevos y más datos de muestra en el Excel.'},
   {v:'V2-0.4',f:'28-dic-2026',t:'Inicio con encabezados y precio en todas las cotizaciones, abrir desde repositorio o computadora, ejemplos llenos en plantillas y Excel, campos alineados.'},
   {v:'V2-0.3',f:'28-dic-2026',t:'Ingeniería y Soporte se pueden descargar a Excel, trabajar ahí y volver a subir. Las plantillas sugeridas corresponden a cada sección y ya no cambian de pantalla.'},
@@ -4343,8 +4345,8 @@ function checks(){const p=S.proyecto,out=[],E=(t,d,g)=>out.push({l:'err',t,d,g})
   if(!p.oportunidad)E('Falta el nombre de la oportunidad','','proyecto:p_oportunidad');if(!p.ejecutivo)E('Falta el ejecutivo de cuenta','','proyecto:p_ejecutivo');if(!p.oficina)A('Falta la oficina','','proyecto:p_oficina');
   if(!p.fecha)E('Falta la fecha','','proyecto:p_fecha');else{const v=num(S.comercial.validez),d=new Date(p.fecha+'T12:00:00');d.setDate(d.getDate()+v);if(v>0&&d<new Date())A('La cotización ya venció','La fecha más '+v+' días de validez es '+d.toLocaleDateString('es-MX')+'.','proyecto:p_fecha');}
   const Q=quoteTotalsByCur(LAST);if(!Object.values(Q.byCur).some(v=>v>0))E('La cotización está en cero','Agrega partidas con precio.',activeSecs()[0]||'materiales');
-  const st=LAST.total.streams,add=a=>a.reduce((o,x)=>{const b=(x&&x.byCur)||{};for(const q in b)o[q]=(o[q]||0)+(b[q].price||0);return o;},{}),tol=2+[...PK.ing.rows(),...PK.sa.rows()].reduce((a,r)=>a+(r.lk?num(r.cant)*.005:0),0),cmp=(ca,pr,n,g)=>{['MXN','USD'].forEach(q=>{const a=ca[q]||0,b=pr[q]||0;if((a>0||b>0)&&Math.abs(a-b)>tol)A(n,b===0?`La calculadora suma ${money(a,q)}, pero la propuesta al cliente está vacía.`:a===0?`La propuesta cobra ${money(b,q)} sin costo capturado: el margen no la incluye.`:`Calculadora ${money(a,q)}, propuesta ${money(b,q)}: diferencia de ${money(b-a,q)}.`,g);});};
-  cmp(add(st.slice(0,2).concat([LAST.trip])),add([LAST.prop]),'Ingeniería: la propuesta no coincide con el cálculo','ingenieria');cmp(add(st.slice(2,4)),add([LAST.sacot]),'Servicios y soporte: la propuesta no coincide con el cálculo','sa');
+  const add=a=>a.reduce((o,x)=>{const b=(x&&x.byCur)||{};for(const q in b)o[q]=(o[q]||0)+(b[q].price||0);return o;},{}),tol=2+[...PK.ing.rows(),...PK.sa.rows()].reduce((a,r)=>a+(r.lk?num(r.cant)*.005:0),0),cmp=(ca,pr,n,g)=>{['MXN','USD'].forEach(q=>{const a=ca[q]||0,b=pr[q]||0;if((a>0||b>0)&&Math.abs(a-b)>tol)A(n,b===0?`La calculadora suma ${money(a,q)}, pero no está en la propuesta: no se cobra.`:a===0?`La propuesta cobra ${money(b,q)} sin costo capturado: el margen sale más alto que el real.`:`Calculadora ${money(a,q)}, propuesta ${money(b,q)}: diferencia de ${money(b-a,q)}.`,g);});};
+  cmp(add([LAST.ing,LAST.subc,LAST.trip]),add([LAST.prop]),'Ingeniería: la propuesta no coincide con el cálculo','ingenieria');cmp(add([LAST.sacalc,LAST.onsite].concat(LAST.total.all.filter(x=>x.id==='pack'))),add([LAST.sacot]),'Servicios y soporte: la propuesta no coincide con el cálculo','sa');
   for(const pk in PK)if(PK[pk].rows().some(r=>r.lkx))E('Hay partidas cuyo origen se borró de la calculadora','No se están cobrando.',PK[pk].v);
   ['mat','con'].forEach(t=>{const R=secOf(t).rows,C=calcOf(t),n=f=>R.filter((r,i)=>!r.sep&&f(r,C[i])).length,w=TN[t];let x;if(x=n((r,c)=>num(r.pl)>0&&!num(r.qty)))A(`${w}: ${x} partidas sin cantidad`,'No aparecen en la cotización.','materiales');if(x=n((r,c)=>c.pTot>0&&num(r.margin)<=0))A(`${w}: ${x} partidas sin margen`,'Se venden al costo.','materiales');if(x=n(r=>r.mensual&&!num(r.meses)))E(`${w}: ${x} partidas mensuales sin meses`,'','materiales');if(x=n(r=>num(r.qty)>0&&!String(r.desc||'').trim()))A(`${w}: ${x} partidas sin descripción`,'','materiales');});
   const demo=[...S.ing.tasks.map(t=>t.name),...S.ing.subc.rows.map(r=>r.concepto),...S.ing.trips.map(r=>r.concepto),...CK.sacalc.arr().map(r=>r.concepto||r.label),...CK.onsite.arr().map(r=>r.d),...PK.ing.rows().map(r=>txt(r.concepto)),...PK.sa.rows().map(r=>txt(r.desc))].filter(x=>/^ejemplo\b/i.test(String(x||'').trim())).length;if(demo)E('Quedan datos de ejemplo',demo+' textos empiezan con «Ejemplo». Cámbialos o bórralos.',PK.sa.rows().concat(CK.sacalc.arr()).some(r=>/^ejemplo\b/i.test(txt(r.desc||r.concepto||'')))?'sa':'ingenieria');
@@ -4422,6 +4424,7 @@ function srcList(pk,R){const o=[];R=R||LAST;if(!R)return o;
     S.ing.trips.forEach((r,i)=>{const c=R.trip.rows[i];if(c)o.push({id:r.id,k:'trip',o:r,g:CK.trip.n,t:r.concepto||'',cant:num(r.cant),pu:num(r.costo),tot:c.price,cost:c.price,cur:c.cur});});}
   else{let lbl='';CK.sacalc.arr().forEach((r,i)=>{if(r.sep){lbl=r.label||'';return;}const c=R.sacalc.rows[i];if(c)o.push({id:r.id,k:'sacalc',o:r,sep:lbl,g:CK.sacalc.n,t:r.concepto||'',cant:num(r.cant),pu:c.pUnit,tot:c.price,cost:c.cost,cur:c.cur});});
     CK.onsite.arr().forEach((r,i)=>{const c=R.onsite.onCalc[i];if(c)o.push(Object.assign({id:r.id,k:'onsite',o:r,g:CK.onsite.n,t:r.d||'',tot:c.price,cost:c.cost,cur:c.cur},c.meses>1?{cant:c.meses,pu:c.pMes}:{cant:num(r.cant),pu:c.pUnit}));});}
+  if(pk==='sa'&&R.sa&&R.sa.nDev>0&&R.sa.managedPrice>0&&num(S.sa.dur)>0)o.push({id:'pack',k:'pack',opt:true,o:{},g:'Paquete por dispositivos',t:`Servicio administrado ${S.sa.servicio} ${S.sa.sla}, ${R.sa.nDev} dispositivos`,cant:num(S.sa.dur),pu:R.sa.managedPrice/num(S.sa.dur),tot:R.sa.managedPrice,cost:R.sa.managedCost,cur:NCUR(S.sa.moneda)});
   const n={};o.forEach(x=>{n[x.g]=(n[x.g]||0)+1;x.no=n[x.g];x.nota=x.k==='task'?'':String(x.o.nota||'').trim();});return o;}
 function linkCalc(r,ss,fx){const cur=ss[0].cur,tot=ss.reduce((a,x)=>a+cvt(x.tot,x.cur,cur,fx),0);let q,pu;
   if(ss.length===1&&!num(r.lkq)){q=ss[0].cant;pu=ss[0].pu;}else{const q0=ss[0].cant;q=num(r.lkq)||(ss.every(x=>x.cant===q0&&x.k!=='task')?q0:1)||1;pu=tot/q;}return {cur,q,pu:r2(pu)};}
@@ -4433,11 +4436,25 @@ function syncLinks(R){let ch=false;for(const pk in PK){const P=PK[pk],rows=P.row
     if(ss.length===1&&r.lkt!=null&&ss[0].t!==r.lkt){if(r[P.f]===r.lkt||r[P.f]===esc(r.lkt))r[P.f]=ss[0].t;r.lkt=ss[0].t;ch=true;}});}
   return ch;}
 function unlinkRow(r){delete r.lk;delete r.lkq;delete r.lkt;delete r.lkx;}
-const _compute0=compute;compute=function(){ensureIds();let R=_compute0();if(syncLinks(R))R=_compute0();return R;};
+const _compute0=compute;compute=function(){ensureIds();let R=_compute0();if(syncLinks(R))R=_compute0();return fixTotals(R);};
+/* Resultado financiero: el ingreso es lo que se cobra en la propuesta (antes de IVA) y el costo, todo lo calculado, incluidos viáticos. */
+function fixTotals(R){const CU=['MXN','USD'],T=R.total,pk=(id,k,b)=>{const o={id,k,byCur:{}};CU.forEach(c=>{const x=(b||{})[c];if(x&&(x.cost||x.price))o.byCur[c]={cost:x.cost||0,price:x.price||0};});return o;};
+  const dif=(id,k,pb,gs)=>{const o={id,k,dif:true,byCur:{}};CU.forEach(c=>{const v=(((pb||{})[c]||{}).price||0)-gs.reduce((a,g)=>a+((g.byCur[c]||{}).price||0),0);if(Math.abs(v)>.004)o.byCur[c]={cost:0,price:v};});return o;};
+  const L=T.streams.map(s=>s.k),packOn=PK.sa.rows().some(r=>r.lk&&r.lk.includes('pack')),pb={};if(packOn&&R.sa.nDev>0)pb[NCUR(S.sa.moneda)]={cost:R.sa.managedCost,price:R.sa.managedPrice};
+  const g1=[pk('ing',L[0],R.ing.byCur),pk('subc',L[1],R.subc.byCur),pk('trip','Viajes y viáticos',R.trip.byCur)],g2=[pk('sac',L[2],R.sacalc.byCur),pk('ons',L[3],R.onsite.byCur)].concat(packOn?[pk('pack','Paquete por dispositivos',pb)]:[]);
+  const all=[...g1,dif('dIng','Diferencia con la propuesta de ingeniería',R.prop.byCur,g1),...g2,dif('dSa','Diferencia con la propuesta de servicios y soporte',R.sacot.byCur,g2),pk('mat',L[4],R.mat.byCur),pk('con',L[5],R.con.byCur)];
+  const fx={ing:S.ing.fx,sa:S.sa.fx},sum=(s,f)=>((s.byCur.MXN||{})[f]||0)+((s.byCur.USD||{})[f]||0)*(num(s.id==='mat'?S.mat.fx:s.id==='con'?(S.con.fx||S.mat.fx):['sac','ons','pack','dSa'].includes(s.id)?fx.sa:fx.ing)||1);all.forEach(s=>{s.cost=sum(s,'cost');s.price=sum(s,'price');});
+  T.all=all;T.streams=all.filter(s=>!s.dif||Object.keys(s.byCur).length);T.cost=all.reduce((a,s)=>a+s.cost,0);T.price=all.reduce((a,s)=>a+s.price,0);T.profit=T.price-T.cost;T.margin=T.price?T.profit/T.price:0;T.profitNet=T.profit-T.comis;T.marginNet=T.price?T.profitNet/T.price:0;
+  const B={};all.forEach(s=>{for(const c in s.byCur)bcAdd(B,c,s.byCur[c]);});T.byCur=B;CU.forEach(c=>{if(!B[c]&&c!=='MXN')return;const x=B[c]||(B.MXN={cost:0,price:0});if(Math.abs(x.price)<.005)x.price=0;x.profit=x.price-x.cost;x.comis=c==='MXN'?T.comis:0;x.profitNet=x.profit-x.comis;x.margin=x.price?x.profit/x.price:0;x.marginNet=x.price?x.profitNet/x.price:0;});return R;}
+function renderResult(){renderResumen();[...$('r_body').children].forEach((tr,i)=>{const s=LAST.total.streams[i];if(!s||!s.dif)return;if(Object.values(s.byCur).every(x=>Math.abs(x.price)<1))tr.firstElementChild.textContent='Redondeo de la propuesta';for(let k=4;k<tr.children.length;k+=4)tr.children[k].textContent='—';});const n=$('rf_note');if(!n)return;const d=LAST.total.streams.filter(s=>s.dif&&Object.values(s.byCur).some(x=>Math.abs(x.price)>=1));
+  n.innerHTML=`El precio total es el de la propuesta al cliente, <b>antes de IVA</b>. El costo suma todas las calculadoras, incluidos los viáticos.`+d.map(s=>{const pk=s.id==='dIng'?'ing':'sa',neg=Object.values(s.byCur).some(x=>x.price<0);return `<div class="lkb w" style="margin-top:10px">${ic('warn')}<span><b>${esc(s.k)}</b><small>${neg?'Hay importe calculado que no se está cobrando en la propuesta.':'La propuesta cobra más de lo calculado: revisa que su costo esté capturado.'}</small></span><button class="btn sec" onclick="showView('${PK[pk].v}');$('lkb_${pk}').scrollIntoView({block:'center'})">Revisar propuesta</button></div>`;}).join('');}
+VIEW_RENDER.resumen=()=>renderResult();
 document.addEventListener('change',e=>{const k=e.target&&e.target.dataset;if(k&&(k.k==='concepto'||k.k==='d'||k.tname!==undefined))recompute();});
 
 const usedIds=pk=>new Set(PK[pk].rows().flatMap(r=>(r&&r.lk)||[]));
-const pending=pk=>{const u=usedIds(pk);return srcList(pk).filter(x=>x.tot>0&&!u.has(x.id));};
+const pending=pk=>{const u=usedIds(pk);return srcList(pk).filter(x=>x.tot>0&&!x.opt&&!u.has(x.id));};
+/* elementos opcionales: el paquete por dispositivos solo cuenta si se pasa a la propuesta */
+const optional=pk=>{const u=usedIds(pk);return srcList(pk).filter(x=>x.opt&&!u.has(x.id));};
 const manualRows=pk=>PK[pk].rows().filter(r=>r&&!r.sep&&!r.lk&&(num(r.costo)>0));
 const txt=h=>htmlToText(h||'').replace(/\s+/g,' ').trim();
 const srcOpt=x=>`${esc(x.t||'(sin concepto)')} · ${money(x.tot,x.cur)}`;
@@ -4446,11 +4463,11 @@ const curTxt=o=>['MXN','USD'].filter(c=>Math.abs(o[c]||0)>.004).map(c=>money(o[c
 
 /* Estado de la propuesta + botones, y candado en las partidas ligadas */
 function decorateProp(pk){const P=PK[pk],tb=$(P.table);let b=$('lkb_'+pk);if(!b){b=document.createElement('div');b.id='lkb_'+pk;b.className='lkb';tb.before(b);}
-  const src=srcList(pk),by=new Map(src.map(x=>[x.id,x])),rows=P.rows(),pen=pending(pk),man=manualRows(pk),C=sumCur(src,x=>x.tot),L=pk==='ing'?LAST.prop:LAST.sacot,Pp={};['MXN','USD'].forEach(c=>{if(L.byCur[c])Pp[c]=L.byCur[c].price||0;});
+  const src=srcList(pk),by=new Map(src.map(x=>[x.id,x])),rows=P.rows(),pen=pending(pk),man=manualRows(pk),C=sumCur(src.filter(x=>!x.opt||rows.some(r=>r.lk&&r.lk.includes(x.id))),x=>x.tot),opt=optional(pk),L=pk==='ing'?LAST.prop:LAST.sacot,Pp={};['MXN','USD'].forEach(c=>{if(L.byCur[c])Pp[c]=L.byCur[c].price||0;});
   const hasC=src.some(x=>x.tot>0),D={};['MXN','USD'].forEach(c=>{D[c]=(Pp[c]||0)-(C[c]||0);});const tol=1+rows.reduce((a,r)=>a+(r.lk?num(r.cant)*.005:0),0),dif=['MXN','USD'].filter(c=>Math.abs(D[c])>tol),lost=rows.filter(r=>r.lkx).length;
   if(!hasC&&!rows.some(r=>r.lk)){b.innerHTML='<span>Los elementos con precio en las calculadoras de arriba se pueden traer aquí ya ligados: si cambian, la propuesta se actualiza sola.</span>'+(rows.some(r=>!r.sep&&num(r.costo)>0)?'':`<button class="btn sec" onclick="openDemo('${pk}')">¿Primera vez? Ver un ejemplo lleno</button>`);b.className='lkb';}
   else{b.className='lkb '+(dif.length||pen.length||lost?'w':'ok');b.innerHTML=`${ic(dif.length||pen.length||lost?'warn':'ok')}<span><b>${dif.length?`La propuesta ${D[dif[0]]<0?'está por debajo':'está por arriba'} de la calculadora: ${dif.map(c=>money(D[c],c)).join(' · ')}`:pen.length?'Hay elementos sin pasar a la propuesta':lost?'Hay partidas cuyo origen se borró de la calculadora':'La propuesta coincide con la calculadora'}</b><small>Calculadora ${curTxt(C)} · Propuesta ${curTxt(Pp)}${man.length?` · ${man.length} con precio manual`:''}</small></span><span class="sp"></span>`
-    +(man.length&&pen.length?`<button class="btn" onclick="openMatch('${pk}')">Ligar partidas existentes</button>`:'')+(pen.length?`<button class="btn ${man.length?'sec':''}" onclick="openBring('${pk}')">Traer de la calculadora (${pen.length})</button>`:'');}
+    +(man.length&&pen.length?`<button class="btn" onclick="openMatch('${pk}')">Ligar partidas existentes</button>`:'')+(pen.length?`<button class="btn ${man.length?'sec':''}" onclick="openBring('${pk}')">Traer de la calculadora (${pen.length})</button>`:'')+(opt.length&&!pen.length?`<button class="btn sec" onclick="openBring('${pk}')">Traer paquete por dispositivos</button>`:'');}
   [...$(P.body).children].forEach((tr,i)=>{const r=rows[i];if(!r||r.sep)return;const cell=tr.querySelector('.rtecell');if(!cell)return;const c=document.createElement('button');c.type='button';c.className='lkc';c.onclick=()=>openLink(pk,i);
     if(r.lk){tr.classList.add('lkrow');const ss=r.lk.map(id=>by.get(id)).filter(Boolean),mix=new Set(ss.map(x=>x.cur)).size>1;
       if(!ss.length){c.classList.add('bad');c.innerHTML=ic('warn')+'<span>Su origen se borró de la calculadora: no se cobra. Toca para corregir</span>';}
@@ -4466,8 +4483,8 @@ const picked=()=>[...document.querySelectorAll('.plist input:checked')].map(x=>x
 function dropBlankProp(pk){const P=PK[pk],rows=P.rows();for(let i=rows.length-1;i>=0;i--){const r=rows[i];if(!r.sep&&!r.lk&&!num(r.costo)&&!txt(r[P.f]))rows.splice(i,1);}}
 /* una partida ligada por elemento, respetando los separadores de la calculadora */
 function addProp(pk,xs,desc){const P=PK[pk],rows=P.rows();xs.forEach(x=>{const r={partida:'',cant:1,costo:0,nota:'',lk:[x.id],lkt:x.t};r[P.f]=(desc&&desc.get(x.id))||x.t;let at=rows.length;if(x.sep){let s=rows.findIndex(q=>q.sep&&q.label===x.sep);if(s<0){rows.push({sep:true,label:x.sep});s=rows.length-1;}at=s+1;while(at<rows.length&&!rows[at].sep)at++;}else{const s=rows.findIndex(q=>q.sep);if(s>=0)at=s;}rows.splice(at,0,r);});}
-function openBring(pk,only){const pen=pending(pk).filter(x=>!only||only.has(x.id));if(!pen.length){toast('Todo lo seleccionado ya está en la propuesta.');return;}
-  dlgOpen(`<h3>Traer a la propuesta</h3><p class="hint">Quedan ligadas: cuando cambies horas, costos o márgenes, la cantidad y el precio se actualizan solos. La descripción la puedes editar libremente.</p>${pickList(pen,new Set(pen.map(x=>x.id)))}
+function openBring(pk,only){const pen=pending(pk).concat(only?[]:optional(pk)).filter(x=>!only||only.has(x.id)),solo=pen.every(x=>x.opt);if(!pen.length){toast('Todo lo seleccionado ya está en la propuesta.');return;}
+  dlgOpen(`<h3>Traer a la propuesta</h3><p class="hint">Quedan ligadas: cuando cambies horas, costos o márgenes, la cantidad y el precio se actualizan solos. La descripción la puedes editar libremente.</p>${pickList(pen,new Set(pen.filter(x=>solo||!x.opt).map(x=>x.id)))}
    <div class="pick" style="margin-top:14px"><label><input type="radio" name="br_m" value="uno" checked><span><b>Una partida por elemento</b><span>El cliente ve cada concepto con su precio.</span></span></label><label><input type="radio" name="br_m" value="todo"><span><b>Todo en una partida</b><span>El cliente ve un solo precio, sin el desglose.</span></span></label></div>
    <div id="br_g" class="fg" style="margin-top:12px;display:none"><div><label class="f" for="br_t">Descripción para el cliente</label><input id="br_t" value="${pk==='ing'?'Servicios profesionales de ingeniería':'Servicio administrado'}"></div><div><label class="f" for="br_q">Cantidad (por ejemplo, meses)</label><input id="br_q" inputmode="numeric" placeholder="Automática"></div></div>${FOOT('Agregar a la propuesta')}`,'min(720px,96vw)');
   document.querySelectorAll('[name=br_m]').forEach(r=>r.onchange=()=>{$('br_g').style.display=document.querySelector('[name=br_m]:checked').value==='todo'?'':'none';});
@@ -4494,7 +4511,7 @@ function openMatch(pk){const P=PK[pk],{rows,src,m}=guessLinks(pk),sec=pk==='ing'
    <div class="mapt mt"><table><thead><tr><th class="l">Partida</th><th class="l">Elemento de la calculadora</th><th>Propuesta</th><th>Calculadora</th><th>Diferencia</th><th>Se queda</th></tr></thead><tbody>${rows.map((r,i)=>`<tr data-r="${i}"><td class="l"><b>${esc(r.partida||all.indexOf(r)+1)}</b> ${esc(txt(r[P.f]).slice(0,170))}</td><td><select data-s aria-label="Elemento de la calculadora"><option value="">Dejar manual</option>${src.map((x,j)=>`<option value="${j}" ${m.get(i)===j?'selected':''}>${x.no}. ${srcOpt(x)}</option>`).join('')}</select><small data-n></small></td><td class="nw">${money(num(r.cant)*num(r.costo),curOf(r,sec))}</td><td class="nw" data-c></td><td class="nw" data-d></td><td><select data-w aria-label="Precio que se queda"><option value="c">Calculadora</option><option value="p">Propuesta</option></select></td></tr>`).join('')}</tbody></table></div>
    <p class="hint" id="mt_n"></p>${FOOT('Ligar partidas')}`,'min(1120px,97vw)');
   const trs=[...document.querySelectorAll('.mt tbody tr')],get=tr=>{const i=+tr.dataset.r,v=tr.querySelector('[data-s]').value;return {r:rows[i],x:v===''?null:src[+v],w:tr.querySelector('[data-w]')};};
-  const draw=()=>{let n=0,low=0;const D={};trs.forEach(tr=>{const {r,x,w}=get(tr),c=tr.querySelector('[data-c]'),d=tr.querySelector('[data-d]');const can=x&&x.k!=='trip'&&x.cur===curOf(r,sec)&&num(r.cant)*num(r.costo)>0;w.disabled=!can;if(!can)w.value='c';tr.querySelector('[data-n]').textContent=x?x.t+(x.nota?' · '+x.nota:''):'';if(!x){c.textContent=d.textContent='—';return;}n++;const pt=num(r.cant)*num(r.costo);c.textContent=money(x.tot,x.cur);const df=x.cur===curOf(r,sec)?x.tot-pt:null;d.textContent=df===null?'Otra moneda':Math.abs(df)<Math.max(1,x.cant*.01)?'Igual':(df>0?'+':'')+money(df,x.cur);d.style.color=df!==null&&Math.abs(df)>=1?'var(--warn)':'';const under=can&&pt<x.cost-.5;if(under){low++;d.innerHTML+='<small style="display:block;color:var(--bad)">Propuesta bajo costo</small>';}if(w.value==='c'&&df!==null)D[x.cur]=(D[x.cur]||0)+df;});
+  const draw=()=>{let n=0,low=0;const D={};trs.forEach(tr=>{const {r,x,w}=get(tr),c=tr.querySelector('[data-c]'),d=tr.querySelector('[data-d]');const can=x&&x.k!=='trip'&&x.k!=='pack'&&x.cur===curOf(r,sec)&&num(r.cant)*num(r.costo)>0;w.disabled=!can;if(!can)w.value='c';tr.querySelector('[data-n]').textContent=x?x.t+(x.nota?' · '+x.nota:''):'';if(!x){c.textContent=d.textContent='—';return;}n++;const pt=num(r.cant)*num(r.costo);c.textContent=money(x.tot,x.cur);const df=x.cur===curOf(r,sec)?x.tot-pt:null;d.textContent=df===null?'Otra moneda':Math.abs(df)<Math.max(1,x.cant*.01)?'Igual':(df>0?'+':'')+money(df,x.cur);d.style.color=df!==null&&Math.abs(df)>=1?'var(--warn)':'';const under=can&&pt<x.cost-.5;if(under){low++;d.innerHTML+='<small style="display:block;color:var(--bad)">Propuesta bajo costo</small>';}if(w.value==='c'&&df!==null)D[x.cur]=(D[x.cur]||0)+df;});
     $('mt_n').textContent=`${n} de ${trs.length} partidas se ligarán. El total de la propuesta cambia ${curTxt(D)}. ${low?low+' partida'+(low>1?'s tienen':' tiene')+' hoy un precio menor a su costo. ':''}"Propuesta" conserva el precio al cliente y ajusta el margen en la calculadora.`;};
   trs.forEach(tr=>tr.querySelectorAll('select').forEach(s=>s.onchange=draw));document.querySelectorAll('[data-all]').forEach(b=>b.onclick=()=>{trs.forEach(tr=>{const w=tr.querySelector('[data-w]');if(!w.disabled)w.value=b.dataset.all;});draw();});draw();
   $('fm_ok').onclick=()=>{const ps=trs.map(get).filter(p=>p.x),ids=ps.map(p=>p.x.id);if(!ps.length){$('fm_err').textContent='No hay partidas para ligar.';return;}if(new Set(ids).size!==ids.length){$('fm_err').textContent='Un mismo elemento está asignado a dos partidas.';return;}
