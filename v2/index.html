@@ -523,6 +523,12 @@ body:has(#updBar.on) #toast{bottom:104px}
 .view .card>.row:has(>h3){align-items:center!important;gap:10px 16px!important}.view .card>.row:has(>h3)+.hint{margin-top:8px}.view .card>.row>h3{flex:1 1 260px}
 .view .card>.row:has(>h3)>div{width:auto!important;display:flex;align-items:center;gap:8px}.view .card>.row:has(>h3)>div>label.f{margin:0;white-space:nowrap}.view .card>.row:has(>h3)>div>select{width:88px}.view .card>.row:has(>h3)>div>input{width:84px;text-align:right}
 @media (max-width:760px){.view .card>.row>h3{flex-basis:100%}.view .card>.row:has(>h3)>div{flex:1 1 100%;justify-content:space-between}}
+/* Casillas de Inicio con el color de su estado */
+.k-borrador{--k:#4a5668;--kb:#eceff4}.k-enviada{--k:#1c4fa8;--kb:#e3edfe}.k-ganada{--k:#0f6a41;--kb:#def4e8}.k-perdida{--k:#a32626;--kb:#fce6e6}
+html[data-theme=dark] .k-borrador{--k:#c6d0de;--kb:#222c3a}html[data-theme=dark] .k-enviada{--k:#9cc0ff;--kb:#182a48}html[data-theme=dark] .k-ganada{--k:#7fe0ae;--kb:#133527}html[data-theme=dark] .k-perdida{--k:#ffa8a8;--kb:#3d1f24}
+.hm-stats button[class*=k-],.hm-stats button[class*=k-]:hover,.hm-stats button[class*=k-].on{background:var(--kb)}.hm-stats button[class*=k-] :is(b,span,small){color:var(--k)}.hm-stats button[class*=k-]:hover{filter:brightness(.97)}
+.hm-stats button.on{box-shadow:inset 0 -3px 0 var(--k,var(--or))}
+html[data-theme=dark] .st-borrador{background:#222c3a;color:#c6d0de}html[data-theme=dark] .st-enviada{background:#182a48;color:#9cc0ff}html[data-theme=dark] .st-ganada{background:#133527;color:#7fe0ae}html[data-theme=dark] .st-perdida{background:#3d1f24;color:#ffa8a8}
 </style>
 </head>
 <body>
@@ -3931,10 +3937,11 @@ function updateNavBadges(){if(!S)return;const cnt=a=>(a||[]).filter(r=>r&&!r.sep
     materiales:(cnt(S.mat.rows)+cnt(S.con.rows))||'',comercial:cnt(S.comercial&&S.comercial.comisiones)||''};
   document.querySelectorAll('[data-bd]').forEach(e=>{const v=b[e.dataset.bd];e.textContent=v===undefined?'':v;e.classList.toggle('ok',v==='✓');e.style.display=v?'':'none';});}
 /* ============================ USUARIO + CONTROL DE VERSIONES (solo propietario) ============================ */
-const APP_BUILD='V2-0.8';
+const APP_BUILD='V2-0.9';
 const APP_BUILT_AT='2026-12-09 23:30';
 const VERSION_OWNERS=['fernando.fernandez@sipnology.com.mx'];
 const CHANGELOG=[
+  {v:'V2-0.9',f:'29-dic-2026',t:'Casillas de Inicio con el color de cada estado.'},
   {v:'V2-0.8',f:'29-dic-2026',t:'Encabezados de las calculadoras con el mismo tamaño y formato.'},
   {v:'V2-0.7',f:'29-dic-2026',t:'Los viáticos ya no aparecen como concepto en Resultado financiero.'},
   {v:'V2-0.6',f:'29-dic-2026',t:'Resultado financiero: el precio es el total de la propuesta antes de IVA y se muestra la diferencia contra las calculadoras. También en el Excel.'},
@@ -4170,7 +4177,7 @@ function renderHome(){const r=viewRoot('inicio');if(!r)return;const g=quoteGroup
   const had=document.activeElement&&document.activeElement.id==='hmq',pos=had?document.activeElement.selectionStart:0;
   const open=hasFile||_isDirty&&worthKeeping();
   r.innerHTML=`<div class="hm-head"><h1>Cotizaciones</h1>${open?`<button class="btn sec" onclick="showView('proyecto')">Continuar con ${esc(S.proyecto.empresa||'la abierta')}</button>`:''}<button class="btn sec" data-menu="1" aria-haspopup="menu" onclick="openHomeMenu(event)">Abrir ▾</button><button class="btn" onclick="openWizard()">${ic('plus')} Nueva cotización</button></div>
-   ${g.length?`<div class="hm-stats">${[['','Todas',base]].concat(['borrador','enviada','ganada','perdida'].map(s=>[s,ESTADOS[s]+'s',cnt(s)])).map(([s,l,a])=>`<button class="${_hf.st===s?'on':''}" data-st="${s}"><b>${a.length}</b><span>${s==='borrador'?'Borradores':l}</span><small>${s?esc(sum(a)):''}</small></button>`).join('')}</div>
+   ${g.length?`<div class="hm-stats">${[['','Todas',base]].concat(['borrador','enviada','ganada','perdida'].map(s=>[s,ESTADOS[s]+'s',cnt(s)])).map(([s,l,a])=>`<button class="${s?'k-'+s:''} ${_hf.st===s?'on':''}" aria-pressed="${_hf.st===s}" data-st="${s}"><b>${a.length}</b><span>${s==='borrador'?'Borradores':l}</span><small>${s?esc(sum(a)):''}</small></button>`).join('')}</div>
    <div class="hm-tools"><input type="search" id="hmq" placeholder="Buscar cliente, oportunidad o persona" aria-label="Buscar cotización" value="${esc(_hf.q)}"><label class="row" style="gap:8px"><input type="checkbox" id="hmme" ${_hf.me?'checked':''}> Solo las mías</label><button class="btn sec" onclick="loadQuotes()">${ic('sync')} Actualizar</button></div>`:''}
    <div class="hm-list">${list.length?`<div class="hm-row hd"><div>Cliente y oportunidad</div><div class="ver" title="La más reciente. Si hay varias, ábrelas con la flecha">Versión</div><div class="est">Estado</div><div class="who">Último cambio</div><div class="amt" title="Precio al cliente de todas las secciones, sin IVA">Precio sin IVA</div><div class="acts">Duplicar</div></div>`:''}${_qLoading&&!g.length?'<div class="empty"><b>Buscando cotizaciones…</b>Leyendo las carpetas de clientes en SharePoint.</div>':_qErr?`<div class="empty"><b>No se pudo leer SharePoint</b>${esc(_qErr)}<br><button class="btn sec" onclick="loadQuotes()">Reintentar</button></div>`:!g.length?`<div class="empty"><b>${authState==='local'?'Estás trabajando sin conexión':'Aún no hay cotizaciones'}</b>${authState==='local'?'Crea una cotización o abre un archivo .json de tu equipo. Para ver el repositorio, inicia sesión.':'Crea la primera con el asistente.'}<br><button class="btn" onclick="openWizard()">Nueva cotización</button></div>`:!list.length?'<div class="empty"><b>Sin coincidencias</b>Prueba con otra búsqueda o quita los filtros.</div>'
      :list.slice(0,150).map(x=>hmRow(x.top,x)+(_hf.open.has(x.k)?x.v.slice(1).map(v=>hmRow(v,x,true)).join(''):'')).join('')+(list.length>150?`<div class="empty">Se muestran 150 de ${list.length}. Usa la búsqueda para acotar.</div>`:'')}</div>`;
