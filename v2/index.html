@@ -507,7 +507,7 @@ tr.lkrow input[readonly],tr.lkrow select:disabled{background:var(--raised)!impor
 .menu button small{display:block;color:var(--mut);font-weight:400;font-size:12px}.menu button .v2i{margin-right:4px}
 .pk{padding:7px 12px;border-bottom:1px solid var(--line);font-size:13px}.pk small{display:block;color:var(--mut)}.peek{max-height:30vh;margin-top:4px}
 /* filas de campos: los controles quedan a la misma altura aunque una etiqueta ocupe dos líneas */
-.view .card>.row:has(>div>label.f):not(:has(>div>.small)){align-items:flex-end!important}.view .card h2+.row:has(label.f){margin-top:10px}
+.view .card>.row:has(>div>label.f):not(:has(>div>.small)):not(:has(>h3)){align-items:flex-end!important}.view .card h2+.row:has(label.f){margin-top:10px}
 @media (max-width:760px){.hm-row.hd{display:none}}
 @media (min-width:761px){.view .card>.row>div>:is(select,input),.view .card>.row>div>.inpwrap{height:38px;box-sizing:border-box}.view .card>.row>div>.inpwrap input{height:100%}}
 /* Administradores y aviso de versión */
@@ -518,6 +518,11 @@ tr.lkrow input[readonly],tr.lkrow select:disabled{background:var(--raised)!impor
 @media (max-width:760px){#updBar{bottom:calc(74px + env(safe-area-inset-bottom));width:94vw}#updBar span{flex:1}.admr{flex-wrap:wrap}.adma{flex-wrap:wrap}.adma>div{flex:1 1 100%}}
 body:has(#updBar.on) #toast{bottom:104px}
 @media (max-width:760px){#topbar .tt{order:1;flex:1 1 calc(100% - 64px)}#topbar #userBox{order:2}#topbar .acts{order:3;flex:1 1 100%}body[data-home="1"] #topbar .acts{display:none}body:has(#updBar.on) #toast{bottom:170px}}
+/* Encabezado de calculadora: título a la izquierda, controles en línea a la derecha */
+.view .card>h3,.view .card>.row>h3{font-size:16px;font-weight:700;margin:0;line-height:1.3}.view .card>h3+*{margin-top:6px}
+.view .card>.row:has(>h3){align-items:center!important;gap:10px 16px!important}.view .card>.row:has(>h3)+.hint{margin-top:8px}.view .card>.row>h3{flex:1 1 260px}
+.view .card>.row:has(>h3)>div{width:auto!important;display:flex;align-items:center;gap:8px}.view .card>.row:has(>h3)>div>label.f{margin:0;white-space:nowrap}.view .card>.row:has(>h3)>div>select{width:88px}.view .card>.row:has(>h3)>div>input{width:84px;text-align:right}
+@media (max-width:760px){.view .card>.row>h3{flex-basis:100%}.view .card>.row:has(>h3)>div{flex:1 1 100%;justify-content:space-between}}
 </style>
 </head>
 <body>
@@ -637,7 +642,7 @@ body:has(#updBar.on) #toast{bottom:104px}
   <!-- ===================== INGENIERÍA ===================== -->
   <section class="view" data-view="ingenieria">
     <div class="card">
-      <h2>CALCULADORA INGENIERIA</h2>
+      <h2>Calculadora de ingeniería</h2>
       <div class="row" style="align-items:flex-start;gap:16px">
         <div style="width:120px"><label class="f">Tipo de moneda</label><select id="ing_moneda" onchange="recompute()"><option>MXN</option><option>USD</option></select></div>
         <div style="width:120px"><label class="f">Tipo de cambio</label><div class="inpwrap"><span>$</span><input id="ing_fx" type="number" step="0.01" value="20.00" oninput="recompute()"></div></div>
@@ -669,7 +674,7 @@ body:has(#updBar.on) #toast{bottom:104px}
 
     <div class="card">
       <div class="row" style="align-items:flex-end;gap:16px">
-        <h3 style="margin:0">CALCULADORA SUBCONTRATACIÓN / EXTRAS</h3>
+        <h3>Calculadora de subcontratación y extras</h3>
         <div style="width:150px"><label class="f" title="Moneda que toman los renglones que no tienen una moneda propia">Moneda por defecto</label><select id="subc_moneda" onchange="S.ing.subc.moneda=this.value;recompute()"><option>MXN</option><option>USD</option></select></div>
         <div style="width:110px"><label class="f">Tipo de cambio</label><input id="subc_fx" type="number" step="0.01" value="20" oninput="S.ing.subc.fx=num(this.value)"></div>
         <button class="btn sec" onclick="convertSubc()" title="Convierte el Costo Unitario entre MXN y USD">🔁 Convertir</button>
@@ -687,7 +692,7 @@ body:has(#updBar.on) #toast{bottom:104px}
     </div>
 
     <div class="card">
-      <h3>CALCULADORA DE VIAJES Y VIATICOS</h3>
+      <h3>Calculadora de viajes y viáticos</h3>
       <table id="trip_table">
         <thead><tr><th class="l">Concepto</th><th class="fit">Cantidad</th><th class="fit">Moneda</th><th class="fit">Costo Unitario</th><th class="nw">Precio total</th><th class="l">Notas</th><th></th></tr></thead>
         <tbody id="trip_body"></tbody>
@@ -697,7 +702,7 @@ body:has(#updBar.on) #toast{bottom:104px}
     </div>
 
     <div class="card">
-      <div class="row"><h3 style="margin:0">PROPUESTA INGENIERIA</h3></div>
+      <div class="row"><h3>Propuesta de ingeniería</h3></div>
       <table id="prop_table" style="margin-top:8px">
         <thead><tr><th class="fit">Partida</th><th class="l">Descripción</th><th class="fit">Cantidad</th><th class="fit">Moneda</th><th class="fit nw">Precio Unitario</th><th class="nw">Precio Total</th><th class="l">Notas</th><th></th></tr></thead>
         <tbody id="prop_body"></tbody>
@@ -712,7 +717,7 @@ body:has(#updBar.on) #toast{bottom:104px}
   <!-- ===================== SERVICIOS ADMINISTRADOS ===================== -->
   <section class="view" data-view="sa">
     <div class="card wide">
-      <h2>SERVICIOS ADMINISTRADOS / SOPORTE</h2>
+      <h2>Servicios administrados y soporte</h2>
       <div class="row" style="align-items:flex-end;gap:12px">
         <div style="width:140px"><label class="f">Tipo de despliegue</label><select id="sa_despliegue" onchange="recompute()"><option>Centralizado</option><option>Distribuido</option></select></div>
         <div style="width:120px"><label class="f">Cobertura</label><select id="sa_cobertura" onchange="recompute()"><option>Local</option><option>National</option><option>International</option></select></div>
@@ -747,7 +752,7 @@ body:has(#updBar.on) #toast{bottom:104px}
     </div>
 
     <div class="card">
-      <h3>CALCULADORA RECURSO EN SITIO</h3>
+      <h3>Calculadora de recurso en sitio</h3>
       <div class="hint">Carga social por defecto 42%. Facturación mensual.</div>
       <table id="onsite_table">
         <thead><tr><th class="l" style="text-align:center">Descripción</th><th>Cant.</th><th>Meses</th><th class="fit">Moneda</th><th>Costo unit.</th><th>Carga social</th><th>Subtotal unit.</th><th>Costo total</th><th>Margen</th><th>Precio unitario</th><th>Precio mensual</th><th>Precio total</th><th></th></tr></thead>
@@ -767,7 +772,7 @@ body:has(#updBar.on) #toast{bottom:104px}
 
     <div class="card">
       <div class="row" style="align-items:flex-end;gap:16px">
-        <h3 style="margin:0">CALCULADORA SERVICIO ADMINISTRADO</h3>
+        <h3>Calculadora de servicio administrado</h3>
         <div style="width:150px"><label class="f" title="Moneda que toman los renglones que no tienen una moneda propia">Moneda por defecto</label><select id="sacalc_moneda" onchange="S.sa.sacalc.moneda=this.value;recompute()"><option>MXN</option><option>USD</option></select></div>
         <div style="width:110px"><label class="f">Tipo de cambio</label><input id="sacalc_fx" type="number" step="0.01" value="20" oninput="S.sa.sacalc.fx=num(this.value)"></div>
         <button class="btn sec" onclick="convertSacalc()" title="Convierte el Costo Unitario entre MXN y USD">🔁 Convertir</button>
@@ -788,7 +793,7 @@ body:has(#updBar.on) #toast{bottom:104px}
     </div>
 
     <div class="card">
-      <h3>PROPUESTA DE SOPORTE / SERVICIOS ADMINISTRADOS</h3>
+      <h3>Propuesta de servicios y soporte</h3>
       <div class="hint">Arma la propuesta de soporte por partidas. Precio Total = Cantidad × Precio Unitario.</div>
       <table id="sacot_table">
         <thead><tr><th class="fit">Partida</th><th class="l">Descripción</th><th class="fit">Cantidad</th><th class="fit">Moneda</th><th class="fit nw">Precio Unitario</th><th class="nw">Precio Total</th><th class="l">Notas</th><th></th></tr></thead>
@@ -3926,10 +3931,11 @@ function updateNavBadges(){if(!S)return;const cnt=a=>(a||[]).filter(r=>r&&!r.sep
     materiales:(cnt(S.mat.rows)+cnt(S.con.rows))||'',comercial:cnt(S.comercial&&S.comercial.comisiones)||''};
   document.querySelectorAll('[data-bd]').forEach(e=>{const v=b[e.dataset.bd];e.textContent=v===undefined?'':v;e.classList.toggle('ok',v==='✓');e.style.display=v?'':'none';});}
 /* ============================ USUARIO + CONTROL DE VERSIONES (solo propietario) ============================ */
-const APP_BUILD='V2-0.7';
+const APP_BUILD='V2-0.8';
 const APP_BUILT_AT='2026-12-09 23:30';
 const VERSION_OWNERS=['fernando.fernandez@sipnology.com.mx'];
 const CHANGELOG=[
+  {v:'V2-0.8',f:'29-dic-2026',t:'Encabezados de las calculadoras con el mismo tamaño y formato.'},
   {v:'V2-0.7',f:'29-dic-2026',t:'Los viáticos ya no aparecen como concepto en Resultado financiero.'},
   {v:'V2-0.6',f:'29-dic-2026',t:'Resultado financiero: el precio es el total de la propuesta antes de IVA y se muestra la diferencia contra las calculadoras. También en el Excel.'},
   {v:'V2-0.5',f:'29-dic-2026',t:'Administradores editables en Configuración, aviso de versión nueva con botón para actualizar, sección Servicios y soporte, íconos nuevos y más datos de muestra en el Excel.'},
