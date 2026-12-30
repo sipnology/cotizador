@@ -540,6 +540,22 @@ html[data-theme=dark] .st-borrador{background:#222c3a;color:#c6d0de}html[data-th
 /* Explorador */
 .rpr{display:flex;align-items:center;gap:12px;padding:10px 12px;border-bottom:1px solid var(--line)}.rpr:last-child{border:none}.rpr[data-enterid]{cursor:pointer}.rpr[data-enterid]:hover{background:var(--hover)}.rpr>.v2i{color:var(--mut)}.rpr>span:not(.stchip){flex:1;min-width:0}.rpr b{display:block;font-weight:600;overflow-wrap:anywhere}.rpr small{display:block;color:var(--mut);font-size:12.5px}#repoSearch{color:var(--ink)!important}
 @media (max-width:760px){.rpr .stchip{display:none}.hm-tools select{flex:1 1 100%}}
+/* Casillas de selección: nunca heredan el ancho mínimo de los campos */
+.view table td input.selb{width:16px!important;min-width:16px!important;max-width:16px!important;flex:0 0 16px}
+.hm-row .op{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.txm{display:none}
+@media (max-width:760px){
+ /* Inicio: nombre completo y datos abajo */
+ .hm-row{grid-template-columns:minmax(0,1fr) auto auto;grid-template-areas:'n n n' 'e v a' 'm m a';gap:6px 10px;padding:14px;align-items:center}.hm-row>:first-child{grid-area:n}.hm-row .est{grid-area:e;grid-column:auto;grid-row:auto}.hm-row .ver{display:block;grid-area:v;font-size:13px}.hm-row .amt{grid-area:m}.hm-row .acts{grid-area:a;grid-row:2/4;grid-column:3}
+ .hm-row .est{justify-self:start}.hm-row b{white-space:normal;overflow:visible;font-size:15px}.hm-row .op{display:block;-webkit-line-clamp:none;overflow:visible;font-size:14px;line-height:1.4;color:var(--ink2);margin-top:2px}.hm-row .est:empty{display:none}
+ /* encabezado: nombre completo; al bajar queda en un renglón */
+ #hquote{white-space:normal!important;overflow:visible;font-size:14px!important;line-height:1.3;overflow-wrap:anywhere;flex:1 1 0}#topbar .tt{align-items:flex-start}
+ body.scr[data-home="0"] #hquote{white-space:nowrap!important;overflow:hidden}body.scr[data-home="0"] #topbar .tt>:is(#saveState){display:none}
+ /* textos largos en calculadoras */
+ .view table td.l :is(input,textarea):not(.selb){min-width:0!important}.view table.stk td.l{min-width:0!important}.view table.stk td.l textarea{width:100%}
+ textarea.clip{max-height:168px;overflow:hidden!important;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
+ .txm{display:block;background:none;border:none;color:var(--or2);font-family:inherit;font-weight:600;font-size:13.5px;padding:10px 0 4px;min-height:40px}
+}
 </style>
 </head>
 <body>
@@ -589,6 +605,7 @@ html[data-theme=dark] .st-borrador{background:#222c3a;color:#c6d0de}html[data-th
   <div class="mh">EXPORTAR</div>
   <button onclick="closeMenus();downloadPDF()">📄 PDF para el cliente</button>
   <button onclick="closeMenus();exportExcel()">📊 Excel con fórmulas</button>
+  <button onclick="copyLink()">🔗 Copiar link</button>
   <button onclick="descargarJSON()">💾 Configuración (.json)</button>
   <div class="mh">ENVIAR</div>
   <button data-reqonline="1" onclick="closeMenus();enviarEjecutivo()">✉️ Por correo…</button>
@@ -2336,7 +2353,7 @@ async function autoOpenFromLink(){
     const meta=await (await fetch('https://graph.microsoft.com/v1.0/drives/'+drive+'/root:/'+graphEncPath(rel),{headers:H})).json();
     const url=meta['@microsoft.graph.downloadUrl']; if(!url){alert('No se encontró la cotización enlazada: '+rel);return;}
     const j=JSON.parse(await (await fetch(url)).text());
-    applyLoaded(j);localFileHandle=null;openedFileName=baseName;hasFile=true;if(!V2_BOX||rel.startsWith(V2_BOX+'/')){_fileRel=rel;_fileETag=meta.eTag||null;}else{_fileRel=null;_fileETag=null;}pushToInputs();recompute();
+    applyLoaded(j);localFileHandle=null;openedFileName=baseName;hasFile=true;_srcRel=rel;if(!V2_BOX||rel.startsWith(V2_BOX+'/')){_fileRel=rel;_fileETag=meta.eTag||null;}else{_fileRel=null;_fileETag=null;}pushToInputs();recompute();
     logEvent('Abrir','Enlace de correo · '+rel);markSaved({when:0,keepDraft:true});
     showView('cotizacion');
     try{history.replaceState({},'',location.pathname);}catch(e){}   // limpiar el parámetro para no reabrir al refrescar
@@ -3631,7 +3648,7 @@ window.addEventListener('beforeunload',e=>{try{checkDirty();if(_isDirty&&worthKe
 document.addEventListener('click',e=>{if(e.target.closest('button,.mini,[data-copy],[data-del]'))scheduleDirtyCheck();},true);
 async function downloadPDF(){busyOn('Generando PDF…');try{await exportPDFnative();}finally{busyOff();}}
 function guardar(){return guardarAhora();}
-function applyLoaded(j){if(j.state){S=j.state;mergeCatalog(j.dirs,j.clients);}else{S=j;}if(S.proyecto&&!S.proyecto.estado)S.proyecto.estado=S.proyecto.enviada?'enviada':'borrador';if(!Array.isArray(S.envios))S.envios=[];if(!Array.isArray(S.historial))S.historial=[];if(!Array.isArray(S.bitacora))S.bitacora=[];if(!S.proyecto.version)S.proyecto.version='v1';if(!S.tarifas)S.tarifas=cloneTar(LIVE_TARIFAS);loadTarIntoCFG(S.tarifas);
+function applyLoaded(j){_srcRel=null;if(j.state){S=j.state;mergeCatalog(j.dirs,j.clients);}else{S=j;}if(S.proyecto&&!S.proyecto.estado)S.proyecto.estado=S.proyecto.enviada?'enviada':'borrador';if(!Array.isArray(S.envios))S.envios=[];if(!Array.isArray(S.historial))S.historial=[];if(!Array.isArray(S.bitacora))S.bitacora=[];if(!S.proyecto.version)S.proyecto.version='v1';if(!S.tarifas)S.tarifas=cloneTar(LIVE_TARIFAS);loadTarIntoCFG(S.tarifas);
   if(S.ing&&S.ing.subc&&!S.ing.subc.moneda){S.ing.subc.moneda='MXN';S.ing.subc.fx=S.ing.subc.fx||20;}
   if(S.sa&&!S.sa.sacalc)S.sa.sacalc={moneda:'MXN',fx:20,rows:[{concepto:'',cant:1,costo:0,margin:0,nota:''}]};}
 async function abrirLocal(){if(!confirmDiscard())return;if(window.showOpenFilePicker){try{const [h]=await window.showOpenFilePicker({types:[{description:'Proyecto Sipnology',accept:{'application/json':['.json']}}]});const file=await h.getFile();const j=JSON.parse(await file.text());applyLoaded(j);localFileHandle=h;openedFileName=h.name;hasFile=true;_fileRel=null;_fileETag=null;pushToInputs();recompute();logEvent('Abrir',h.name);markSaved({when:0});toast('📂 Abierta: '+h.name,'ok');return;}catch(e){if(e&&e.name==='AbortError')return;}}$('fileInput').click();}
@@ -3842,7 +3859,7 @@ async function repoOpenFile(itemId){
     if(!url)throw new Error('No se obtuvo la URL de descarga.');
     const j=JSON.parse(await (await fetch(url)).text());
     applyLoaded(j);localFileHandle=null;openedFileName=(meta&&meta.name)||openedFileName;hasFile=true;
-    const _pp=decodeURIComponent(((meta.parentReference&&meta.parentReference.path)||'').split('root:')[1]||'').replace(/^\//,'');{const _r=(_pp?(_pp+'/'):'')+meta.name;if(!V2_BOX||_r.startsWith(V2_BOX+'/')){_fileRel=_r;_fileETag=meta.eTag||null;}else{_fileRel=null;_fileETag=null;}}
+    const _pp=decodeURIComponent(((meta.parentReference&&meta.parentReference.path)||'').split('root:')[1]||'').replace(/^\//,'');{const _r=(_pp?(_pp+'/'):'')+meta.name;_srcRel=_r;if(!V2_BOX||_r.startsWith(V2_BOX+'/')){_fileRel=_r;_fileETag=meta.eTag||null;}else{_fileRel=null;_fileETag=null;}}
     closeModal();pushToInputs();recompute();logEvent('Abrir','Repositorio · '+(openedFileName||''));markSaved({when:0});toast('📂 Abierta: '+(openedFileName||''),'ok');
   }catch(e){alert('No se pudo abrir el archivo: '+e.message);console.error(e);}
 }
@@ -3948,10 +3965,11 @@ function updateNavBadges(){if(!S)return;const cnt=a=>(a||[]).filter(r=>r&&!r.sep
     materiales:(cnt(S.mat.rows)+cnt(S.con.rows))||'',comercial:cnt(S.comercial&&S.comercial.comisiones)||''};
   document.querySelectorAll('[data-bd]').forEach(e=>{const v=b[e.dataset.bd];e.textContent=v===undefined?'':v;e.classList.toggle('ok',v==='✓');e.style.display=v?'':'none';});}
 /* ============================ USUARIO + CONTROL DE VERSIONES (solo propietario) ============================ */
-const APP_BUILD='V2-0.11';
+const APP_BUILD='V2-0.12';
 const APP_BUILT_AT='2026-12-09 23:30';
 const VERSION_OWNERS=['fernando.fernandez@sipnology.com.mx'];
 const CHANGELOG=[
+  {v:'V2-0.12',f:'29-dic-2026',t:'Celular: nombres completos en Inicio y en el encabezado, textos de las calculadoras a todo el ancho y sin espacio en blanco. Botón Copiar link.'},
   {v:'V2-0.11',f:'29-dic-2026',t:'Inicio muestra y filtra por carpeta e incluye archivos sin versión en el nombre. El explorador del repositorio permite mover y borrar.'},
   {v:'V2-0.10.1',f:'29-dic-2026',t:'Administradores: mover, borrar y restaurar cotizaciones desde Inicio, con Papelera.'},
   {v:'V2-0.9',f:'29-dic-2026',t:'Casillas de Inicio con el color de cada estado.'},
@@ -4139,9 +4157,14 @@ openMoreMenu=function(ev){ev.stopPropagation();const a=activeSecs(),g=(v,i,l)=>`
 const _showView0=showView;
 showView=function(v){if(v==='inicio')_home=true;else if(!['bitacora','config','tarifas','cfgcond','cfgmail','cfgrepo','cfgadm'].includes(v))_home=false;
   document.body.dataset.home=(_home?'1':'0');if(v==='inicio'){_dirty.add('inicio');}
-  buildTabs();closeDrawer();if(v!=='materiales')clearSel();_showView0(v);const r=viewRoot(v);if(r)labelTables(r);};
+  buildTabs();closeDrawer();if(v!=='materiales')clearSel();_showView0(v);const r=viewRoot(v);if(r){labelTables(r);fitText(r);}};
 const _renderView0=renderView;
-renderView=function(v){_renderView0(v);const r=viewRoot(v);if(r)labelTables(r);};
+renderView=function(v){_renderView0(v);const r=viewRoot(v);if(r){labelTables(r);fitText(r);}};
+/* En celular la altura de cada texto se mide ya con el ancho final; los muy largos se recortan con un botón para verlos completos */
+const TX_MAX=168;let _txOpen=new WeakSet();
+function fitText(root){if(!isPhone())return;growAll(root);root.querySelectorAll('textarea.ta').forEach(t=>{const b=t.parentElement.querySelector(':scope>.txm')||(t.closest('td')||t.parentElement).querySelector('.txm');const h=parseFloat(t.style.height)||0;if(h<=TX_MAX+44){if(b)b.remove();t.classList.remove('clip');return;}
+    const row=t.closest('tr')||t,m=b||document.createElement('button');if(!b){m.type='button';m.className='txm';(t.closest('td')||t.parentElement).append(m);}const paint=()=>{const o=t._full;t.classList.toggle('clip',!o);m.textContent=o?'Ver menos':'Ver texto completo';};m.onclick=()=>{t._full=!t._full;paint();if(!t._full)row.scrollIntoView({block:'nearest'});};t.addEventListener('focus',()=>{if(!t._full){t._full=true;paint();}});if(document.activeElement===t)t._full=true;paint();});}
+let _txW=innerWidth;addEventListener('resize',()=>{if(innerWidth===_txW)return;_txW=innerWidth;clearTimeout(fitText.t);fitText.t=setTimeout(()=>{const r=viewRoot(_curView);if(r){labelTables(r);isPhone()?fitText(r):growAll(r);}},150);});
 /* Etiquetas para que en celular cada renglón se lea como tarjeta */
 function labelTables(root){if(!isPhone())return;root.querySelectorAll('table').forEach(t=>{if(t.closest('#quoteDoc')||['mat_table','con_table'].includes(t.id))return;const hr=t.querySelectorAll('thead tr');if(hr.length!==1)return;const h=[...hr[0].children].map(x=>x.textContent.trim());if(h.length<4)return;t.classList.add('stk');t.querySelectorAll('tbody tr,tfoot tr').forEach(tr=>{if([...tr.children].some(c=>c.colSpan>1))return;[...tr.children].forEach((c,i)=>{c.dataset.l=h[i]||'';});});});}
 matchMedia('(max-width:760px)').addEventListener('change',()=>{try{buildTabs();renderView(_curView);}catch(_){}});
@@ -4189,7 +4212,7 @@ function openHomeMenu(ev){ev.stopPropagation();const off=authState==='local';$('
 const vNum=v=>{const m=String(v).match(/(\d+)(?:\.(\d+))?/);return m?(+m[1])*1000+(+(m[2]||0)):0;};
 function quoteGroups(){const g=new Map();(_q||[]).forEach(q=>{const k=(q.box?'p|':'')+q.cliente.toLowerCase()+'|'+q.oportunidad.toLowerCase();if(!g.has(k))g.set(k,{k,v:[]});g.get(k).v.push(q);});g.forEach(x=>{x.v.sort((a,b)=>vNum(b.version)-vNum(a.version)||String(b.mod).localeCompare(String(a.mod)));x.top=x.v[0];x.mod=x.v.map(q=>q.mod).sort().pop();});return [...g.values()].sort((a,b)=>String(b.mod).localeCompare(String(a.mod)));}
 function amt(q){const p=[];if(q.mxn)p.push(money(q.mxn,'MXN'));if(q.usd)p.push(money(q.usd,'USD'));if(p.length)return p.join('<br>');return `<span class="na">${q.ok?'Sin precio':q.bad?'No se pudo leer':_qtOn?'Calculando…':'—'}</span>`;}
-function hmRow(q,g,child){const st=q.estado||'';return `<div class="hm-row${child?' child':''}" role="button" tabindex="0" data-open="${esc(q.id)}"><div><b>${esc(child?verTxt(q.version):q.cliente)}</b><small>${child?'':esc(q.oportunidad)}${q.box&&!child?' · copia de prueba':''}</small><div class="fd-in">${dirChip(q)}</div></div><div class="fd">${dirChip(q)}</div><div class="ver">${!child&&g.v.length>1?`<button class="mini" data-exp="${esc(g.k)}" title="Ver versiones">${esc(q.version||'—')} ▾</button>`:(child?'':esc(q.version||'—'))}</div><div class="est">${st?`<span class="stchip st-${esc(st)}" style="cursor:inherit">${esc(ESTADOS[st]||st)}</span>`:''}</div><div class="who"><small>${esc(q.por)}</small><small>${esc(agoTxt(new Date(q.mod).getTime()))}</small></div><div class="amt">${amt(q)}</div><div class="acts"><button class="icb" data-dup="${esc(q.id)}" title="Usar como base para otra cotización" aria-label="Duplicar">${ic('copy')}</button>${tarifasAllowed()&&authState==='full'?`<button class="icb" data-menu="1" data-more="${esc(q.id)}" title="Mover o borrar" aria-label="Más acciones" aria-haspopup="menu">${ic('more')}</button>`:''}</div></div>`;}
+function hmRow(q,g,child){const st=q.estado||'';return `<div class="hm-row${child?' child':''}" role="button" tabindex="0" data-open="${esc(q.id)}"><div><b>${esc(child?verTxt(q.version):q.cliente)}</b><small class="op" title="${esc(q.oportunidad)}">${child?'':esc(q.oportunidad)}${q.box&&!child?' · copia de prueba':''}</small><div class="fd-in">${dirChip(q)}</div></div><div class="fd">${dirChip(q)}</div><div class="ver">${!child&&g.v.length>1?`<button class="mini" data-exp="${esc(g.k)}" title="Ver versiones">${esc(q.version||'—')} ▾</button>`:(child?'':esc(q.version||'—'))}</div><div class="est">${st?`<span class="stchip st-${esc(st)}" style="cursor:inherit">${esc(ESTADOS[st]||st)}</span>`:''}</div><div class="who"><small>${esc(q.por)}</small><small>${esc(agoTxt(new Date(q.mod).getTime()))}</small></div><div class="amt">${amt(q)}</div><div class="acts"><button class="icb" data-dup="${esc(q.id)}" title="Usar como base para otra cotización" aria-label="Duplicar">${ic('copy')}</button>${tarifasAllowed()&&authState==='full'?`<button class="icb" data-menu="1" data-more="${esc(q.id)}" title="Mover o borrar" aria-label="Más acciones" aria-haspopup="menu">${ic('more')}</button>`:''}</div></div>`;}
 function renderHome(){const r=viewRoot('inicio');if(!r)return;const g=quoteGroups(),me=currentUserName().toLowerCase();
   const dirs=new Map();g.forEach(x=>x.v.forEach(q=>dirs.set(dirLabel(q),1)));if(_hf.dir!==null&&!dirs.has(_hf.dir))_hf.dir=null;
   const base=g.filter(x=>(_hf.dir===null||x.v.some(q=>dirLabel(q)===_hf.dir))&&(!_hf.me||[x.top.por,x.top.ejecutivo,x.top.preventa].some(n=>String(n||'').toLowerCase()===me)));
@@ -4394,13 +4417,23 @@ function renderReview(){const s=$('rvSide');if(!s)return;const c=checks(),e=c.fi
   $('rvTot').innerHTML='<h2>Total con IVA</h2>'+Q.curs.map(q=>`<div class="rv-tot">${money((Q.byCur[q]||0)*1.16,q)}</div><div class="small" style="margin-bottom:6px">Margen neto ${(((T[q]||{}).marginNet||0)*100).toFixed(1)}% (solo lo ves tú)</div>`).join('');
   $('rvChecks').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>goCheck(b.dataset.g));}
 function setupReview(){const v=viewRoot('cotizacion'),card=v.querySelector('.card'),top=card.querySelector('.row');top.querySelectorAll('.btn').forEach(b=>b.remove());const opts=[...top.querySelectorAll('label')];
-  const g=document.createElement('div');g.className='rv';g.innerHTML=`<aside class="rv-side" id="rvSide"><div class="rv-box" id="rvTot"></div><div class="rv-box" id="rvChecks"></div><div class="rv-box"><h2>Contenido del PDF</h2><div id="rvOpts" style="display:grid;gap:12px"></div></div><div style="display:grid;gap:8px"><button class="btn" data-reqonline="1" onclick="sendGuard()">${ic('send')} Enviar por correo</button><button class="btn sec" onclick="downloadPDF()">${ic('dl')} Descargar PDF</button><button class="btn sec" onclick="exportExcel()">Descargar Excel</button></div></aside><div class="rv-main"></div>`;v.append(g);g.querySelector('.rv-main').append(card);opts.forEach(o=>$('rvOpts').append(o));top.remove();const h=card.querySelector('.hint');if(h)h.remove();}
+  const g=document.createElement('div');g.className='rv';g.innerHTML=`<aside class="rv-side" id="rvSide"><div class="rv-box" id="rvTot"></div><div class="rv-box" id="rvChecks"></div><div class="rv-box"><h2>Contenido del PDF</h2><div id="rvOpts" style="display:grid;gap:12px"></div></div><div style="display:grid;gap:8px"><button class="btn" data-reqonline="1" onclick="sendGuard()">${ic('send')} Enviar por correo</button><button class="btn sec" onclick="copyLink()">${ic('link')} Copiar link</button><button class="btn sec" onclick="downloadPDF()">${ic('dl')} Descargar PDF</button><button class="btn sec" onclick="exportExcel()">Descargar Excel</button></div></aside><div class="rv-main"></div>`;v.append(g);g.querySelector('.rv-main').append(card);opts.forEach(o=>$('rvOpts').append(o));top.remove();const h=card.querySelector('.hint');if(h)h.remove();}
 function sendGuard(){const e=checks().filter(x=>x.l==='err');if(e.length&&!confirm('Quedan '+e.length+' pendientes por corregir:\n\n- '+e.map(x=>x.t).join('\n- ')+'\n\n¿Enviar de todos modos?'))return;enviarEjecutivo();}
+
+/* ---------- Copiar link: abre la cotización guardada en el repositorio ---------- */
+let _srcRel=null;
+const linkRel=()=>_fileRel?v2p(_fileRel):(_srcRel&&openedFileName===_srcRel.split('/').pop()?_srcRel:null);
+async function copyLink(){closeMenus();const rel=linkRel();checkDirty();
+  if(!rel){dlgOpen(`<h3>Guarda primero la cotización</h3><p class="hint">El link abre la versión guardada en el repositorio y esta todavía no lo está.</p>${authState==='local'?'<p class="hint">Inicia sesión para guardarla en SharePoint.</p><div class="row"><button class="btn sec" onclick="closeModal()">Cerrar</button></div>':FOOT('Guardar')}`);const b=$('fm_ok');if(b)b.onclick=()=>{closeModal();guardarPreguntar();};return;}
+  const url=APP_PUBLIC_URL+'?open='+encodeURIComponent(rel),ok=_isDirty?'Link copiado. Abre lo último guardado: tus cambios recientes no se verán hasta que guardes.':'Link copiado. Solo lo puede abrir tu equipo con su cuenta.';
+  try{await navigator.clipboard.writeText(url);toast(ok,'ok');}catch(_){dlgOpen(`<h3>Copia el link</h3><input id="lk_u" readonly value="${esc(url)}"><p class="hint" style="margin-top:10px">Mantén presionado el texto y elige Copiar.</p><div class="row" style="margin-top:14px"><button class="btn sec" onclick="closeModal()">Cerrar</button></div>`);const i=$('lk_u');i.focus();i.select();}}
+/* encabezado compacto al bajar en celular */
+addEventListener('scroll',()=>{const c=document.body.classList;if(scrollY>220)c.add('scr');else if(scrollY<30)c.remove('scr');},{passive:true});
 
 /* ---------- Buscar acciones (⌘K) ---------- */
 let _pi=0,_pl=[];
 function palItems(q){const A=[['Nueva cotización','plus',openWizard],['Ir a Inicio','home',()=>showView('inicio')],['Cambiar tema claro/oscuro','moon',toggleTheme],['Abrir del repositorio','box',()=>repoOpen()],['Abrir archivo de esta computadora','upl',abrirLocal],['Bitácora','log',()=>showView('bitacora')]];
-  if(!_home)A.push(['Guardar','ok',guardarPreguntar],['Descargar PDF','dl',downloadPDF],['Descargar Excel','dl',exportExcel],['Revisar y enviar','send',()=>showView('cotizacion')],['Datos generales','doc',()=>showView('proyecto')],['Condiciones comerciales','list',()=>showView('comercial')],['Resultado financiero','chart',()=>showView('resumen')],['Duplicar para otro cliente','copy',duplicarCotizacion],['Importar materiales','upl',()=>{addSec('materiales');$('v2file_mat').click();}],['Pegar materiales desde Excel','paste',()=>{addSec('materiales');openPaste('mat');}],['Plantillas y otras cotizaciones','copy',()=>openBlocks()],['Trabajar ingeniería en Excel','dl',()=>{addSec('ingenieria');openXl('ingenieria');}],['Trabajar servicios y soporte en Excel','dl',()=>{addSec('sa');openXl('sa');}],['Deshacer','undo',undo],...Object.keys(SECS).map(k=>[SECS[k][0],SECS[k][1],()=>addSec(k)]));
+  if(!_home)A.push(['Guardar','ok',guardarPreguntar],['Descargar PDF','dl',downloadPDF],['Descargar Excel','dl',exportExcel],['Copiar link de la cotización','link',copyLink],['Revisar y enviar','send',()=>showView('cotizacion')],['Datos generales','doc',()=>showView('proyecto')],['Condiciones comerciales','list',()=>showView('comercial')],['Resultado financiero','chart',()=>showView('resumen')],['Duplicar para otro cliente','copy',duplicarCotizacion],['Importar materiales','upl',()=>{addSec('materiales');$('v2file_mat').click();}],['Pegar materiales desde Excel','paste',()=>{addSec('materiales');openPaste('mat');}],['Plantillas y otras cotizaciones','copy',()=>openBlocks()],['Trabajar ingeniería en Excel','dl',()=>{addSec('ingenieria');openXl('ingenieria');}],['Trabajar servicios y soporte en Excel','dl',()=>{addSec('sa');openXl('sa');}],['Deshacer','undo',undo],...Object.keys(SECS).map(k=>[SECS[k][0],SECS[k][1],()=>addSec(k)]));
   const w=q.toLowerCase().trim().split(/\s+/).filter(Boolean),m=t=>w.every(x=>t.toLowerCase().includes(x));return A.filter(a=>m(a[0])).map(a=>({t:a[0],i:a[1],f:a[2]})).concat(w.length?quoteGroups().filter(g=>m(g.top.cliente+' '+g.top.oportunidad)).slice(0,8).map(g=>({t:g.top.cliente+' · '+g.top.oportunidad,i:'doc',s:g.top.version,f:()=>openQuote(g.top.id)})):[]);}
 function openPalette(){const d=el('pal');d.className='on';d.innerHTML='<div class="pal-b" role="dialog" aria-label="Buscar"><input id="pal_q" placeholder="Busca una acción, cliente u oportunidad" autocomplete="off"><div class="pal-l"></div></div>';d.onclick=e=>{if(e.target===d)closePalette();};const i=$('pal_q'),L=d.querySelector('.pal-l');
   const run=x=>{closePalette();if(x)x.f();},draw=()=>{_pl=palItems(i.value);_pi=Math.max(0,Math.min(_pi,_pl.length-1));L.innerHTML=_pl.map((x,k)=>`<button class="${k===_pi?'on':''}">${ic(x.i)}<span>${esc(x.t)}</span>${x.s?`<small>${esc(x.s)}</small>`:''}</button>`).join('')||'<div class="empty">Sin resultados</div>';[...L.querySelectorAll('button')].forEach((b,k)=>b.onclick=()=>run(_pl[k]));const o=L.querySelector('.on');if(o)o.scrollIntoView({block:'nearest'});};
@@ -4836,7 +4869,7 @@ const plog=(ev,det)=>{const d=new Date();centralLogPush({fecha:ymdLocal(d),hora:
 const vers=qs=>qs.map(q=>verTxt(q.version)).join(', ');
 async function busyDo(btn,label,fn){const er=$('fm_err');er.textContent='';btn.disabled=true;busyOn(label);try{await fn();return true;}catch(e){er.textContent=e.message;btn.disabled=false;return false;}finally{busyOff();}}
 /* si la cotización afectada está abierta, su próximo guardado no debe ir a la ruta anterior */
-function detach(paths,to){if(_fileRel&&paths.includes(_fileRel)){_fileRel=to?to(_fileRel):null;_fileETag=null;}}
+function detach(paths,to){const c=_fileRel&&v2p(_fileRel);if(c&&paths.includes(c)){_fileRel=to?to(c):null;_fileETag=null;}}
 
 function openRowMenu(ev,id){ev.stopPropagation();const q=(_q||[]).find(x=>x.id===id);if(!q)return;const on=canManage(q);$('moreMenu').innerHTML=`<div class="mh">${esc(q.cliente)} ${esc(q.version)}</div>${dirLabel(q)||q.box?`<div class="mn" style="padding-top:0">Carpeta: ${esc(dirTxt(dirLabel(q)))}</div>`:''}<button ${on?'':'disabled'} data-a="m">${ic('box')}<span>Mover a otro cliente</span></button><button ${on?'':'disabled'} data-a="d" class="dng">${ic('trash')}<span>Borrar</span></button>${on?'':'<div class="mn">Es una cotización de producción. En la versión de prueba solo se pueden mover o borrar las copias que guardes aquí.</div>'}`;
   $('moreMenu').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{closeMenus();b.dataset.a==='m'?openMove(q):openTrash(q);});openMenu('moreMenu',ev.currentTarget);}
@@ -4860,7 +4893,7 @@ function openMove(q){const g=groupOfQ(q);dlgOpen(`<h3>Mover a otro cliente</h3><
     const fs=await qFiles(H,d,qs),mv=fs.map(f=>({from:f,dir,name:edit?nameOf(f).replace(/^Costeo .+? - /i,()=>'Costeo '+nm+' - '):nameOf(f)})).filter(m=>m.from!==m.dir+'/'+m.name);if(!mv.length)throw new Error('La cotización ya es de ese cliente.');
     await gMoveAll(H,d,mv);const map=new Map(mv.map(m=>[m.from,m.dir+'/'+m.name]));let bad=0;
     if(edit){const c=findClient(to);for(const [f,j] of docs){const s=j.state||j;s.proyecto.empresa=to;if(!c||!(c.contactos||[]).some(k=>k.nombre===s.proyecto.contacto))s.proyecto.contacto='';const r=await gPut(H,d,map.get(f)||f,JSON.stringify(j,null,2),'application/json',null);if(!r.ok)bad++;}}
-    const wasOpen=_fileRel&&map.has(_fileRel);detach([...map.keys()],r=>map.get(r));if(wasOpen&&edit){_fileRel=null;hasFile=false;}
+    const wasOpen=_fileRel&&map.has(v2p(_fileRel));detach([...map.keys()],r=>map.get(r));if(wasOpen&&edit){_fileRel=null;hasFile=false;}
     await idxUpd(H,a=>a.map(z=>{const n=z&&map.get(v2p(z.ruta||''));return n?{...z,ruta:n,archivo:nameOf(n),cliente:edit?to:z.cliente}:z;}));plog('Mover',`${q.cliente} - ${q.oportunidad} (${vers(qs)}) a ${to}`);closeModal();toast(bad?'Se movió, pero '+bad+' archivo(s) conservan el cliente anterior por dentro.':`Cotización movida a ${to}.${wasOpen&&edit?' Ábrela de nuevo para seguir editándola.':''}`,bad?'err':'ok');_qLoading=false;await loadQuotes();});}
 
 /* ---------- Papelera ---------- */
