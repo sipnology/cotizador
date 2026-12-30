@@ -7,6 +7,26 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>try{if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){document.querySelector('meta[name=viewport]').setAttribute('content','width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover');}}catch(e){}</script>
 <title>Cotizador · Sipnology</title>
+<link rel="manifest" href="/cotizador/pwa/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/cotizador/pwa/icono-180.png">
+<link rel="icon" type="image/png" href="/cotizador/pwa/icono-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cotizador">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffffff">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:667px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="/cotizador/pwa/carga-750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width:375px) and (device-height:812px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/cotizador/pwa/carga-1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width:390px) and (device-height:844px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/cotizador/pwa/carga-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width:393px) and (device-height:852px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/cotizador/pwa/carga-1179x2556.png">
+<link rel="apple-touch-startup-image" media="(device-width:402px) and (device-height:874px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/cotizador/pwa/carga-1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:2) and (orientation:portrait)" href="/cotizador/pwa/carga-828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width:414px) and (device-height:896px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/cotizador/pwa/carga-1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width:420px) and (device-height:912px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/cotizador/pwa/carga-1260x2736.png">
+<link rel="apple-touch-startup-image" media="(device-width:428px) and (device-height:926px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/cotizador/pwa/carga-1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width:430px) and (device-height:932px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/cotizador/pwa/carga-1290x2796.png">
+<link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/cotizador/pwa/carga-1320x2868.png">
+
 <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js" integrity="sha384-YnOjsoOxSYo65h1BXWnSq24bFbqW8HfzMWSEQxYEMRmjW9Vl1J3HZI3iZxqNYvIi" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 <style>
 :root{
@@ -556,6 +576,12 @@ html[data-theme=dark] .st-borrador{background:#222c3a;color:#c6d0de}html[data-th
  textarea.clip{max-height:168px;overflow:hidden!important;-webkit-mask-image:linear-gradient(#000 70%,transparent);mask-image:linear-gradient(#000 70%,transparent)}
  .txm{display:block;background:none;border:none;color:var(--or2);font-family:inherit;font-weight:600;font-size:13.5px;padding:10px 0 4px;min-height:40px}
 }
+/* App instalada */
+.ins{margin:12px 0;padding-left:22px;line-height:1.6}.ins li{margin-bottom:6px}
+html.app #topbar{padding-top:calc(8px + env(safe-area-inset-top))}html.app body{overscroll-behavior-y:none}html.app :is(button,.tab,.hm-row,.navtool){-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+html.app .modal{max-height:calc(100dvh - 24px - env(safe-area-inset-top))!important}
+.mbrand{display:none}
+@media (max-width:760px){body[data-home="1"] .mbrand{display:block;line-height:1.1}.mbrand b{display:block;color:var(--or);font-size:18px;letter-spacing:.4px}.mbrand small{color:var(--mut);font-size:11.5px;font-weight:600;letter-spacing:.6px}body[data-home="1"] #mlogo img{height:36px}body[data-home="1"] #topbar .tt{align-items:center;gap:10px}}
 </style>
 </head>
 <body>
@@ -3965,10 +3991,11 @@ function updateNavBadges(){if(!S)return;const cnt=a=>(a||[]).filter(r=>r&&!r.sep
     materiales:(cnt(S.mat.rows)+cnt(S.con.rows))||'',comercial:cnt(S.comercial&&S.comercial.comisiones)||''};
   document.querySelectorAll('[data-bd]').forEach(e=>{const v=b[e.dataset.bd];e.textContent=v===undefined?'':v;e.classList.toggle('ok',v==='✓');e.style.display=v?'':'none';});}
 /* ============================ USUARIO + CONTROL DE VERSIONES (solo propietario) ============================ */
-const APP_BUILD='2026.12.29-V2.0';
+const APP_BUILD='2026.12.29-V2.1';
 const APP_BUILT_AT='2026-12-09 23:30';
 const VERSION_OWNERS=['fernando.fernandez@sipnology.com.mx'];
 const CHANGELOG=[
+  {v:'2026.12.29-V2.1',f:'29-dic-2026',t:'Se puede instalar en el teléfono con ícono propio y a pantalla completa. Los archivos se comparten o guardan desde la app.'},
   {v:'2026.12.29-V2.0',f:'29-dic-2026',t:'La V2 pasa a producción: Inicio con todas las cotizaciones, asistente, propuesta ligada a las calculadoras, plantillas, trabajo en Excel, administradores, mover y borrar, y uso en celular.'},
   {v:'V2-0.12',f:'29-dic-2026',t:'Celular: nombres completos en Inicio y en el encabezado, textos de las calculadoras a todo el ancho y sin espacio en blanco. Botón Copiar link.'},
   {v:'V2-0.11',f:'29-dic-2026',t:'Inicio muestra y filtra por carpeta e incluye archivos sin versión en el nombre. El explorador del repositorio permite mover y borrar.'},
@@ -4914,6 +4941,31 @@ repoFileRow=function(f,sub){const q=(_q||[]).find(x=>x.id===f.id),st=q&&q.estado
   return `<div class="rpr">${ic('doc')}<span><b>${esc(f.name.replace(/\.json$/i,''))}</b><small>${[f.lastModifiedDateTime?fmtFechaHora(f.lastModifiedDateTime):'',sub?'Carpeta: '+String(sub).replace(/^📁 /,''):'',pr].filter(Boolean).map(esc).join(' · ')}</small></span>${st?`<span class="stchip st-${esc(st)}">${esc(ESTADOS[st]||st)}</span>`:''}<button class="btn" data-openid="${esc(f.id)}">Abrir</button>${tarifasAllowed()?`<button class="icb" data-menu="1" data-rmore="${esc(f.id)}" title="Mover o borrar" aria-label="Más acciones" aria-haspopup="menu">${ic('more')}</button>`:''}</div>`;};
 const _repoBind0=repoBindList;repoBindList=function(){_repoBind0();$('repoList').querySelectorAll('[data-enterid]').forEach(e=>e.onkeydown=k=>{if(k.key==='Enter')e.click();});
   $('repoList').querySelectorAll('[data-rmore]').forEach(b=>b.onclick=e=>{e.stopPropagation();if((_q||[]).some(x=>x.id===b.dataset.rmore))return openRowMenu(e,b.dataset.rmore);toast('Todavía estoy leyendo el repositorio. Inténtalo en unos segundos.');loadQuotes();});};
+
+/* ==================== App instalada en el teléfono (pantalla de inicio) ==================== */
+const isApp=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+let _inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();_inst=e;});
+function installHelp(){closeMenus();if(_inst){const p=_inst;_inst=null;p.prompt();return;}
+  const st=isIOS()?['Abre esta página en Safari.','Toca el botón Compartir, el cuadro con la flecha hacia arriba.','Elige «Agregar a inicio» y confirma con «Agregar».']:['Abre el menú del navegador.','Elige «Instalar app» o «Agregar a pantalla principal».','Confirma.'];
+  dlgOpen(`<h3>Instalar en este teléfono</h3><ol class="ins">${st.map(x=>`<li>${x}</li>`).join('')}</ol><p class="hint">La primera vez que abras el ícono tendrás que iniciar sesión. Guarda antes tus cambios: los borradores de este navegador no se pasan a la app.</p><div class="row" style="margin-top:14px"><button class="btn" onclick="closeModal()">Entendido</button></div>`);}
+const _more1=openMoreMenu;openMoreMenu=function(ev){_more1(ev);if(!$('moreMenu').classList.contains('on'))return;$('moreMenu').insertAdjacentHTML('beforeend',isApp()?`<button onclick="closeMenus();appReload()">${ic('sync')} Recargar la app</button>`:`<button onclick="installHelp()">${ic('dl')} Instalar en este teléfono</button>`);
+  const m=$('moreMenu'),h=m.offsetHeight;m.style.top=Math.max(8,Math.min(parseFloat(m.style.top)||8,innerHeight-h-72))+'px';};
+function appReload(){checkDirty();if(_isDirty&&!_home&&!confirm('Tienes cambios sin guardar. ¿Recargar de todos modos? Se intentará recuperar el borrador.'))return;location.reload();}
+/* Instalada en iPhone no hay carpeta de descargas a la vista: cada archivo se ofrece para compartir o guardar. */
+const _blobs=new Map(),_cou=URL.createObjectURL.bind(URL),_rou=URL.revokeObjectURL.bind(URL),_aclick=HTMLAnchorElement.prototype.click;
+const shareMode=()=>isApp()&&isIOS()&&!!navigator.canShare;
+URL.createObjectURL=function(o){const u=_cou(o);if(shareMode()&&o instanceof Blob){_blobs.set(u,o);if(_blobs.size>8)_blobs.delete(_blobs.keys().next().value);}return u;};
+HTMLAnchorElement.prototype.click=function(){const b=shareMode()&&this.download&&_blobs.get(this.href);if(b){fileReady(b,this.download);return;}return _aclick.call(this);};
+exportPDFnative=async function(){const doc=await buildQuotePDF();if(!doc)return;const n=costeoBaseName()+'.pdf';if(shareMode())fileReady(doc.output('blob'),n);else doc.save(n);};
+function fileReady(b,name){const f=new File([b],name,{type:b.type||'application/octet-stream'});
+  if(!navigator.canShare({files:[f]})){const a=document.createElement('a');a.href=_cou(b);a.download=name;_aclick.call(a);return;}
+  setTimeout(()=>{dlgOpen(`<h3>Tu archivo está listo</h3><p style="overflow-wrap:anywhere">${esc(name)}</p><div class="row" style="margin-top:14px;gap:8px"><button class="btn" id="fr_s">${ic('upl')} Compartir o guardar</button><button class="btn sec" onclick="closeModal()">Cerrar</button></div>`);$('fr_s').onclick=()=>navigator.share({files:[f]}).then(()=>closeModal()).catch(e=>{if(e&&e.name!=='AbortError')toast('No se pudo compartir el archivo.','err');});},0);}
+/* la barra de estado del teléfono sigue el tema */
+const _setTheme1=setTheme;setTheme=function(t,s){_setTheme1(t,s);const m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='dark'?'#121822':'#ffffff';};setTheme(document.documentElement.dataset.theme);
+if(isApp())document.documentElement.classList.add('app');
+/* nombre de la plataforma junto al logo en celular, cuando no hay una cotización en el encabezado */
+document.addEventListener('DOMContentLoaded',()=>{const l=$('mlogo');if(!l)return;const b=document.createElement('span');b.className='mbrand';b.innerHTML='<b>SIPNOLOGY</b><small>COTIZADOR</small>';l.after(b);});
 
 
 </script>
