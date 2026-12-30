@@ -28,6 +28,7 @@
 <link rel="apple-touch-startup-image" media="(device-width:440px) and (device-height:956px) and (-webkit-device-pixel-ratio:3) and (orientation:portrait)" href="/cotizador/pwa/carga-1320x2868.png">
 
 <script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.30.0/lib/msal-browser.min.js" integrity="sha384-YnOjsoOxSYo65h1BXWnSq24bFbqW8HfzMWSEQxYEMRmjW9Vl1J3HZI3iZxqNYvIi" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="/portal/guardia.js"></script>
 <style>
 :root{
   --bg:var(--bg); --panel:var(--panel); --card:var(--panel); --line:var(--line);
@@ -3995,10 +3996,11 @@ function updateNavBadges(){if(!S)return;const cnt=a=>(a||[]).filter(r=>r&&!r.sep
     materiales:(cnt(S.mat.rows)+cnt(S.con.rows))||'',comercial:cnt(S.comercial&&S.comercial.comisiones)||''};
   document.querySelectorAll('[data-bd]').forEach(e=>{const v=b[e.dataset.bd];e.textContent=v===undefined?'':v;e.classList.toggle('ok',v==='✓');e.style.display=v?'':'none';});}
 /* ============================ USUARIO + CONTROL DE VERSIONES (solo propietario) ============================ */
-const APP_BUILD='2026.12.30-V2.4';
+const APP_BUILD='2026.12.30-V2.5';
 const APP_BUILT_AT='2026-12-09 23:30';
 const VERSION_OWNERS=['fernando.fernandez@sipnology.com.mx'];
 const CHANGELOG=[
+  {v:'2026.12.30-V2.5',f:'30-dic-2026',t:'El personal del NOC y los proveedores ya no pueden entrar al cotizador: solo usan Tickets NOC.'},
   {v:'2026.12.30-V2.4',f:'30-dic-2026',t:'Botón Ir al portal en el menú lateral y en Más.'},
   {v:'2026.12.29-V2.3',f:'29-dic-2026',t:'Quien ya entró al Portal Sipnology pasa al cotizador sin volver a iniciar sesión. Cerrar sesión ya no permite volver a entrar al recargar.'},
   {v:'2026.12.29-V2.2',f:'29-dic-2026',t:'Agregar o quitar administradores cambia también su permiso en SharePoint. Solo administradores eliminan. Vista de usuario para pruebas.'},
