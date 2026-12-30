@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://sipnology.github.io https://graph.microsoft.com https://login.microsoftonline.com https://login.microsoft.com https://*.sharepoint.com https://*.svc.ms https://open.er-api.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; frame-src https://login.microsoftonline.com https://login.microsoft.com; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://sipnology.github.io https://graph.microsoft.com https://login.microsoftonline.com https://login.microsoft.com https://*.sharepoint.com https://*.svc.ms https://open.er-api.com https://cdn.jsdelivr.net https://cdnjs.cloudflare.com; frame-src 'self' https://login.microsoftonline.com https://login.microsoft.com; object-src 'none'; base-uri 'self'; form-action 'self'; worker-src 'self' blob:">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>try{if(/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)){document.querySelector('meta[name=viewport]').setAttribute('content','width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover');}}catch(e){}</script>
 <title>Cotizador · Sipnology</title>
@@ -3723,7 +3723,7 @@ let _msalApp=null,_msalInitP=null,_msalRedirectResult=null,_msalRedirectErr=null
    y la respuesta se pierde: "hash_empty_error"). Ahí se usa redirección completa de página. */
 function isMobileAuth(){try{return /iPhone|iPad|iPod|Android|Mobile|Silk|Kindle/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}catch(_){return false;}}
 /* ¿Esta pestaña es la ventana emergente que regresa de Microsoft con la respuesta? (no debe procesarla: la lee la ventana original) */
-function isAuthPopupResponse(){try{return /[#&?](code|error)=/.test(location.hash)&&!!window.opener&&window.opener!==window;}catch(_){return false;}}
+function isAuthPopupResponse(){try{return /[#&?](code|error)=/.test(location.hash)&&(window.parent!==window||(!!window.opener&&window.opener!==window));}catch(_){return false;}}
 async function ensureMsal(cfg){
   if(_msalApp)return _msalApp;
   if(!_msalInitP)_msalInitP=(async()=>{
@@ -3995,10 +3995,11 @@ function updateNavBadges(){if(!S)return;const cnt=a=>(a||[]).filter(r=>r&&!r.sep
     materiales:(cnt(S.mat.rows)+cnt(S.con.rows))||'',comercial:cnt(S.comercial&&S.comercial.comisiones)||''};
   document.querySelectorAll('[data-bd]').forEach(e=>{const v=b[e.dataset.bd];e.textContent=v===undefined?'':v;e.classList.toggle('ok',v==='✓');e.style.display=v?'':'none';});}
 /* ============================ USUARIO + CONTROL DE VERSIONES (solo propietario) ============================ */
-const APP_BUILD='2026.12.29-V2.2';
+const APP_BUILD='2026.12.29-V2.3';
 const APP_BUILT_AT='2026-12-09 23:30';
 const VERSION_OWNERS=['fernando.fernandez@sipnology.com.mx'];
 const CHANGELOG=[
+  {v:'2026.12.29-V2.3',f:'29-dic-2026',t:'Quien ya entró al Portal Sipnology pasa al cotizador sin volver a iniciar sesión. Cerrar sesión ya no permite volver a entrar al recargar.'},
   {v:'2026.12.29-V2.2',f:'29-dic-2026',t:'Agregar o quitar administradores cambia también su permiso en SharePoint. Solo administradores eliminan. Vista de usuario para pruebas.'},
   {v:'2026.12.29-V2.1',f:'29-dic-2026',t:'Se puede instalar en el teléfono con ícono propio y a pantalla completa. Los archivos se comparten o guardan desde la app.'},
   {v:'2026.12.29-V2.0',f:'29-dic-2026',t:'La V2 pasa a producción: Inicio con todas las cotizaciones, asistente, propuesta ligada a las calculadoras, plantillas, trabajo en Excel, administradores, mover y borrar, y uso en celular.'},
@@ -4992,6 +4993,33 @@ const _setTheme1=setTheme;setTheme=function(t,s){_setTheme1(t,s);const m=documen
 if(isApp())document.documentElement.classList.add('app');
 /* nombre de la plataforma junto al logo en celular, cuando no hay una cotización en el encabezado */
 document.addEventListener('DOMContentLoaded',()=>{const l=$('mlogo');if(!l)return;const b=document.createElement('span');b.className='mbrand';b.innerHTML='<b>SIPNOLOGY</b><small>COTIZADOR</small>';l.after(b);});
+
+/* ==================== V2 · sesión del Portal Sipnology (SSO) ====================
+   El portal deja un aviso (cuenta y hora) en este navegador. No es una credencial: solo dice a quién buscar;
+   quien confirma la identidad es Microsoft. Sin aviso vigente, el acceso funciona como siempre (3 horas). */
+const SSO_KEY='sip_portal_sso',SSO_MAX=12*3600e3,SSO_TRY='sip_sso_intento';
+function ssoPase(){try{const p=JSON.parse(localStorage.getItem(SSO_KEY)||'null'),c=String(p&&p.cuenta||'').trim().toLowerCase(),e=Date.now()-(+(p&&p.at)||0);return c.endsWith('@sipnology.com.mx')&&e>=0&&e<SSO_MAX?{cuenta:c,edad:e}:null;}catch(_){return null;}}
+const ssoUser=a=>String(a&&a.username||'').trim().toLowerCase();
+/* Pide a Microsoft que confirme la cuenta del portal, sin ventanas. Si hay guardada otra cuenta distinta no decide nada. */
+async function ssoConfirma(p){const app=await ensureMsal(getGraphCfg()),l=app.getAllAccounts();if(l.some(a=>ssoUser(a)!==p.cuenta))return null;const scopes=[siteScope()];let r=null;
+  if(l[0])try{r=await app.acquireTokenSilent({scopes,account:l[0],forceRefresh:true});}catch(_){}
+  if(!r)r=await app.ssoSilent({scopes,loginHint:p.cuenta});
+  if(!r||ssoUser(r.account)!==p.cuenta)return null;app.setActiveAccount(r.account);setAuthAt(Date.now());return r.account;}
+const _gate0=initAuthGate;initAuthGate=async function(){
+  const p=ssoPase();if(!p||typeof msal==='undefined'||navigator.onLine===false||!/^http/.test(location.protocol))return _gate0();
+  try{await ensureMsal(getGraphCfg());}catch(_){return _gate0();}
+  if(_msalRedirectResult||_msalRedirectErr)return _gate0();
+  if(authAt()>0&&Date.now()-authAt()<AUTH_TTL&&await graphTokenSilent())return _gate0();
+  const m=$('authMsg');if(m)m.textContent='Entrando con tu sesión del portal…';
+  try{if(await ssoConfirma(p)){try{sessionStorage.removeItem(SSO_TRY);}catch(_){}unlockApp('full');return;}}
+  catch(e){console.warn('sso',e);
+    /* Safari y otros navegadores bloquean la confirmación en silencio: si acaba de venir del portal, va y regresa de Microsoft una sola vez */
+    let ya=true;try{ya=Date.now()-(+sessionStorage.getItem(SSO_TRY)||0)<6e4;if(!ya)sessionStorage.setItem(SSO_TRY,String(Date.now()));}catch(_){}
+    if(p.edad<12e4&&!ya&&!_msalApp.getAllAccounts().some(a=>ssoUser(a)!==p.cuenta)){try{await _msalApp.loginRedirect({scopes:[siteScope()],loginHint:p.cuenta});return;}catch(x){console.warn('sso',x);}}}
+  return _gate0();};
+/* A las 3 horas: si la sesión del portal sigue vigente se renueva sin interrumpir; si no, se bloquea como siempre */
+let _ssoSale=false;const _relock0=relock;relock=function(){const p=_ssoSale?null:ssoPase();if(!p)return _relock0();ssoConfirma(p).then(a=>{if(!a)_relock0();},()=>_relock0());};
+const _logout0=logout;logout=function(){_ssoSale=true;try{localStorage.removeItem(SSO_KEY);_logout0();/* el motor dejaba la hora actual en vez de borrarla y al recargar se volvía a entrar */localStorage.removeItem('sip_auth_at');}finally{_ssoSale=false;}};
 
 
 </script>
