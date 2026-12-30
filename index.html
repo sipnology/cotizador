@@ -3997,10 +3997,11 @@ function updateNavBadges(){if(!S)return;const cnt=a=>(a||[]).filter(r=>r&&!r.sep
     materiales:(cnt(S.mat.rows)+cnt(S.con.rows))||'',comercial:cnt(S.comercial&&S.comercial.comisiones)||''};
   document.querySelectorAll('[data-bd]').forEach(e=>{const v=b[e.dataset.bd];e.textContent=v===undefined?'':v;e.classList.toggle('ok',v==='✓');e.style.display=v?'':'none';});}
 /* ============================ USUARIO + CONTROL DE VERSIONES (solo propietario) ============================ */
-const APP_BUILD='2026.12.30-V2.6';
+const APP_BUILD='2026.12.30-V2.7';
 const APP_BUILT_AT='2026-12-09 23:30';
 const VERSION_OWNERS=['fernando.fernandez@sipnology.com.mx'];
 const CHANGELOG=[
+  {v:'2026.12.30-V2.7',f:'30-dic-2026',t:'Diagnóstico y registros para los administradores: revisa sesión, SharePoint y versión, y muestra fallos, problemas de conexión y quién hizo qué. Está en el menú de tu nombre.'},
   {v:'2026.12.30-V2.6',f:'30-dic-2026',t:'Manual de ayuda integrado, con buscador y respuestas según tu perfil. En la computadora, botón Ayuda; en el celular, dentro de Más.'},
   {v:'2026.12.30-V2.5',f:'30-dic-2026',t:'El personal del NOC y los proveedores ya no pueden entrar al cotizador: solo usan Tickets NOC.'},
   {v:'2026.12.30-V2.4',f:'30-dic-2026',t:'Botón Ir al portal en el menú lateral y en Más.'},
@@ -4867,10 +4868,18 @@ const admList=()=>_adm||ADM_BASE;
 const admReal=()=>{const e=currentUserEmails();return admList().some(a=>e.includes(a.email));};
 tarifasAllowed=function(){return admReal()&&!window.__sim;};
 /* ---------- Simular perfil: solo el responsable de versiones; dura mientras la pestaña esté abierta ---------- */
-const _verOwner0=isVersionOwner;isVersionOwner=function(){return _verOwner0()&&!window.__sim;};
+/* también los del grupo «Administradores de plataformas» de Entra: lo anota portal/guardia.js */
+const _verOwnerM=isVersionOwner,_verOwner0=()=>{try{const p=localStorage.getItem('sip_plat');if(p&&currentUserEmails().includes(p))return true;}catch(_){}return _verOwnerM();};isVersionOwner=function(){return _verOwner0()&&!window.__sim;};
 function simSet(on){if(!_verOwner0())return;window.__sim=!!on;try{sessionStorage.setItem('sip_sim',on?'1':'');}catch(_){}closeMenus();renderUserBadge();simBar();if(on&&ADMIN_VIEWS.includes(_curView))showView('inicio');else{_dirty.add(_curView);renderView(_curView);}toast(on?'Ves la plataforma como un usuario.':'Volviste a tu perfil de administrador.');}
 function simBar(){const d=el('simBar');d.className=window.__sim?'on':'';d.innerHTML=window.__sim?`<span>Viendo como usuario</span><button class="btn" onclick="simSet(false)">Volver a administrador</button>`:'';}
 const _badge0=renderUserBadge;renderUserBadge=function(){_badge0();if(!_verOwner0()||!admReal())return;const m=$('userMenu'),s=m&&m.querySelector('.sep:last-of-type');if(!s)return;const b=document.createElement('button');b.innerHTML=ic('users')+(window.__sim?' Volver a administrador':' Ver como usuario');b.onclick=()=>simSet(!window.__sim);s.after(b);};
+/* ---------- Diagnóstico y registros (portal/diagnostico.js) ---------- */
+const DIAG_COT={sitio:'/sites/Cotizador',ve:()=>_verOwner0()&&!window.__sim,token:async()=>{const acc=_msalApp&&_msalApp.getAllAccounts()[0];if(!acc)throw new Error('No hay sesión de Microsoft.');return (await _msalApp.acquireTokenSilent({scopes:[siteScope()],account:acc})).accessToken;},pruebas:[
+  {n:'Cotizaciones guardadas',f:async()=>{const H={Authorization:'Bearer '+await DIAG_COT.token()},d=await sysDrive(H);if(!d)throw new Error('No se encontró la biblioteca de cotizaciones.');return 'La biblioteca responde.';}},
+  {n:'Lista de administradores',f:async()=>{await admLoad();if(_admErr)throw new Error(_admErr);return admList().length+' administradores.';}}]};
+const _badge1=renderUserBadge;renderUserBadge=function(){_badge1();const e=currentUserEmails()[0];if(!e||location.protocol==='file:')return;
+  const x={app:'cotizador',n:'Cotizador',cuenta:e,version:APP_BUILD,diag:DIAG_COT};if(window.SIPD)SIPD.inicia(x);else if(!document.getElementById('sipdjs')){const s=document.createElement('script');s.id='sipdjs';s.src='/portal/diagnostico.js?h='+Math.floor(Date.now()/36e5);s.onload=()=>SIPD.inicia(x);document.head.appendChild(s);}
+  if(!DIAG_COT.ve())return;const m=$('userMenu'),l=m&&m.querySelector('.sep:last-of-type');if(!l)return;const b=document.createElement('button');b.innerHTML=ic('chart')+' Diagnóstico y registros';b.onclick=()=>{closeMenus();if(window.SIPD)SIPD.abrir();};l.after(b);};
 /* mientras se simula, SharePoint responde como lo haría con un integrante: no elimina, no mueve y no toca archivos protegidos */
 (function(){const f0=window.fetch;window.fetch=function(u,o){const url=String(u&&u.url||u),m=String((o&&o.method)||'GET').toUpperCase();if(window.__sim&&m!=='GET'&&(/^https:\/\/[^/]+\.sharepoint\.com\//.test(url)||/^https:\/\/graph\.microsoft\.com\//.test(url)&&(m==='DELETE'||m==='PATCH'||/\/(invite|permissions)\b/.test(url)||/_(admins|tarifas|plantillas|papelera)_sipnology|\/Papelera/.test(url))))return Promise.resolve(new Response('{}',{status:403}));return f0.apply(this,arguments);};})();
 /* ---------- Permiso real: Control total directo en la biblioteca y en los elementos protegidos (que no heredan). Agregar o quitar aquí cambia permiso y lista ---------- */
